@@ -76,7 +76,10 @@ export type FontToken = {
   weight?: TextStyle['fontWeight'];
 };
 
-export type FontRole = 'regular' | 'medium' | 'semiBold' | 'bold' | 'display' | 'numeric';
+// Los cuatro pesos de la letra de lectura, y tres papeles que una marca puede
+// vestir con otra familia: `display` (el título de la pantalla), `heading`
+// (títulos de sección y de tarjeta) y `numeric` (cifras).
+export type FontRole = 'regular' | 'medium' | 'semiBold' | 'bold' | 'display' | 'heading' | 'numeric';
 
 export type TextVariant =
   | 'display'

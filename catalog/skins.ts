@@ -60,6 +60,7 @@ const auroraTheme = createTheme({
     semiBold: { family: SERIF, weight: '700' },
     bold: { family: SERIF, weight: '700' },
     display: { family: SERIF, weight: '700' },
+    heading: { family: SERIF, weight: '700' },
     numeric: { family: SERIF, weight: '700' },
   },
   spacing: { screenHorizontal: 20, cardPadding: 18 },
