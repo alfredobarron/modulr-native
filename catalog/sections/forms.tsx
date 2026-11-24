@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Section } from '@/catalog/pieces';
+import { Example, Section } from '@/catalog/pieces';
+import { useCatalogStore } from '@/catalog/skins';
 import { Card } from '@/src/components/ui/card';
+import { ListGroup } from '@/src/components/ui/list-item';
 import { DateField } from '@/src/components/ui/date-field';
 import { SearchField } from '@/src/components/ui/search-field';
 import { Select } from '@/src/components/ui/select';
 import { Switch, SwitchRow } from '@/src/components/ui/switch';
 import { Text } from '@/src/components/ui/text';
 import { TextField } from '@/src/components/ui/text-field';
+import { ThemeSelect } from '@/src/components/ui/theme-select';
 
 const COUNTRIES = [
   { value: 'mx', label: 'México' },
@@ -41,6 +44,8 @@ export function FormsSections() {
   const [notify, setNotify] = useState(true);
   const [shared, setShared] = useState(false);
   const [access, setAccess] = useState(false);
+  const preference = useCatalogStore((state) => state.preference);
+  const setPreference = useCatalogStore((state) => state.setPreference);
 
   return (
     <>
@@ -65,7 +70,7 @@ export function FormsSections() {
 
       <Section
         file="src/components/ui/select.tsx"
-        note="Un campo que abre una hoja con las opciones. Con buscador filtra por texto; también puede buscar en el servidor."
+        note="Un campo que abre una hoja con las opciones. Con buscador filtra por texto. ThemeSelect (theme-select.tsx) es el de apariencia, con los temas en miniatura."
         title="Selector">
         <Select icon="globe-outline" label="País" onChange={setCountry} options={COUNTRIES} value={country} />
         <Select
@@ -80,6 +85,15 @@ export function FormsSections() {
         />
         <Select errorText="Elige un proyecto." label="Proyecto" onChange={() => {}} options={[]} value={null} />
         <Select disabled label="Idioma" onChange={() => {}} options={[{ value: 'es', label: 'Español' }]} value="es" />
+
+        <Example title="row · como renglón de un menú de ajustes">
+          <Card>
+            <ListGroup>
+              <Select icon="globe-outline" label="País" onChange={setCountry} options={COUNTRIES} value={country} variant="row" />
+              <ThemeSelect onChange={setPreference} value={preference} />
+            </ListGroup>
+          </Card>
+        </Example>
       </Section>
 
       <Section

@@ -69,11 +69,9 @@ function resolveSkin(variant: ButtonVariant, colors: Palette): Skin {
       // El acento en su versión legible como texto: se lee tocable sin caja.
       return { background: 'transparent', foreground: colors.link };
     case 'danger':
-      return {
-        background: colors.buttonDangerBackground,
-        foreground: colors.buttonDangerText,
-        border: colors.buttonDangerOutline,
-      };
+      // El tono de peligro del tema: tinte rojo con letra roja. Una marca que
+      // quiera lo destructivo sobrio usa `secondary`.
+      return { background: colors.redTint, foreground: colors.redInk };
   }
 }
 

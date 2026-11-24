@@ -27,8 +27,13 @@ estilo neutro; cada app lo copia y lo viste con su marca. No es un paquete: se d
 - **Sin nombres de marca ni de proyecto**: ni en tokens, ni en props, ni en comentarios, ni en los
   ejemplos del catálogo.
 - **Sin lógica de proyecto**: nada de API, sesión, stores de negocio ni rutas de una app.
+- **Se parte de lo probado**: los componentes salen de los que ya corren en apps reales; se les
+  agregan mejoras y se les quitan errores y lo que no se usa. No se reescribe lo que ya funciona
+  (el menú, por ejemplo, es la barra de la librería con sus ajustes, no una propia).
 - **Lo tocable es siempre un `PressableScale`** y lleva nombre para lector de pantalla. Excepciones:
   los filtros y el menú de pestañas, que no se animan.
+- **La flecha de un renglón (`chevron`) va solo cuando lleva a otra pantalla.** No va en el que abre
+  una hoja ahí mismo (ya muestra su valor bajo el nombre) ni en el que ejecuta una acción.
 - **Si un token falta, se agrega al contrato** (`tokens.ts` y `modulr.ts`), no se escribe el valor
   en el componente.
 - **Una pantalla nunca calcula su geometría**: márgenes, altura del header, espacio del menú y

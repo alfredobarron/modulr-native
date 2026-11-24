@@ -11,6 +11,9 @@ type HeaderProps = {
   // Contexto bajo el título (el proyecto, la ciudad, «3 pendientes»). Debajo y en
   // apoyo: el título manda.
   subtitle?: string;
+  // Con `onSubtitlePress` el contexto se puede tocar para cambiarlo (la fecha
+  // que abre un calendario, la ciudad que abre un selector) y lleva su flecha.
+  onSubtitlePress?: () => void;
   // Con `onBack` sale la flecha de regreso.
   onBack?: () => void;
   // Acciones a la derecha: uno o dos `Button` en tamaño `sm`. Solo cosas que
@@ -24,7 +27,7 @@ type HeaderProps = {
 
 // El header de toda pantalla. Se pasa al andamio (`<Screen header={…}>`), que
 // lo fija arriba y hace pasar el contenido por debajo.
-export function Header({ title, subtitle, onBack, right, size }: HeaderProps) {
+export function Header({ title, subtitle, onSubtitlePress, onBack, right, size }: HeaderProps) {
   const theme = useTheme();
   const colors = useThemeColors();
   const large = (size ?? (onBack ? 'compact' : 'large')) === 'large';
@@ -40,7 +43,14 @@ export function Header({ title, subtitle, onBack, right, size }: HeaderProps) {
         <Text accessibilityRole="header" numberOfLines={1} variant={large ? 'headline' : 'subtitle'}>
           {title}
         </Text>
-        {subtitle ? (
+        {subtitle && onSubtitlePress ? (
+          <PressableScale accessibilityLabel={`${subtitle}. Cambiar`} hitSlop={10} onPress={onSubtitlePress} style={styles.subtitleButton}>
+            <Text colorToken="body" numberOfLines={1} variant="label">
+              {subtitle}
+            </Text>
+            <Ionicons color={colors.body} name="chevron-down" size={14} />
+          </PressableScale>
+        ) : subtitle ? (
           <Text colorToken="textMuted" numberOfLines={1} variant="caption">
             {subtitle}
           </Text>
@@ -72,5 +82,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
+  },
+  subtitleButton: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    gap: 4,
   },
 });

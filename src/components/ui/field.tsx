@@ -46,7 +46,7 @@ export function useFieldBoxStyle(state: { focused?: boolean; error?: boolean; di
   const colors = useThemeColors();
 
   return {
-    backgroundColor: state.disabled ? colors.surfaceMuted : colors.input,
+    backgroundColor: state.disabled ? colors.surfaceMuted : colors.surface,
     borderColor: state.error ? colors.redInk : state.focused ? colors.link : colors.borderStrong,
     borderRadius: theme.radius.control,
     borderWidth: theme.border.width,

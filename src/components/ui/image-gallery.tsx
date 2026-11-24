@@ -17,7 +17,7 @@ import { create } from 'zustand';
 
 import { PressableScale } from '@/src/components/ui/pressable-scale';
 import { Text } from '@/src/components/ui/text';
-import { useThemeColors } from '@/src/hooks/use-theme';
+import { fixed } from '@/src/theme/tokens';
 
 // Módulo NATIVO opcional: sin `expo-brightness` el visor funciona igual, solo
 // no sube el brillo. El tipo va escrito a mano para no depender de él.
@@ -87,7 +87,6 @@ export const gallery = {
 // monta el suyo: un Modal nativo siempre se dibuja encima del layout raíz, y
 // las fotos abiertas desde una hoja deben verse por encima de ella.)
 export function ImageGalleryHost() {
-  const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const { items, initialIndex, visible, sessionId, hide, boostBrightness } = useGalleryStore();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -204,7 +203,7 @@ export function ImageGalleryHost() {
   return (
     <Animated.View pointerEvents={active ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, styles.container, animatedStyle]}>
       {active ? (
-        <View accessibilityViewIsModal style={[styles.flex, { backgroundColor: colors.viewerBackground }]}>
+        <View accessibilityViewIsModal style={[styles.flex, { backgroundColor: fixed.black }]}>
           <FlatList
             data={pages}
             getItemLayout={(_, index) => ({ index, length: screenWidth, offset: screenWidth * index })}
@@ -231,12 +230,12 @@ export function ImageGalleryHost() {
             hitSlop={12}
             onPress={hide}
             style={[styles.close, { top: insets.top + 12 }]}>
-            <Ionicons color={colors.viewerText} name="close" size={28} />
+            <Ionicons color={fixed.white} name="close" size={28} />
           </PressableScale>
 
           {items.length > 1 ? (
             <View pointerEvents="none" style={[styles.counter, { bottom: insets.bottom + 20 }]}>
-              <Text style={{ color: colors.viewerText }} variant="label">
+              <Text style={{ color: fixed.white }} variant="label">
                 {currentIndex + 1} de {items.length}
               </Text>
             </View>

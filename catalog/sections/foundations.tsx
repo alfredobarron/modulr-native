@@ -7,7 +7,7 @@ import { useTheme, useThemeColors } from '@/src/hooks/use-theme';
 import type { ColorToken, TextVariant } from '@/src/theme/tokens';
 
 const COLOR_GROUPS: readonly { title: string; tokens: readonly ColorToken[] }[] = [
-  { title: 'Superficies', tokens: ['background', 'surface', 'surfaceMuted', 'surfaceNeutral', 'surfaceHighlighted'] },
+  { title: 'Superficies', tokens: ['background', 'surface', 'surfaceMuted', 'surfaceNeutral', 'scrim'] },
   { title: 'Texto y bordes', tokens: ['text', 'body', 'textMuted', 'border', 'borderStrong'] },
   {
     title: 'Marca y botones',
@@ -18,18 +18,11 @@ const COLOR_GROUPS: readonly { title: string; tokens: readonly ColorToken[] }[] 
       'buttonBackground',
       'buttonText',
       'buttonOutline',
-      'buttonDangerBackground',
-      'buttonDangerText',
-      'buttonDangerOutline',
     ],
   },
   {
     title: 'Estados',
     tokens: ['green', 'greenInk', 'greenTint', 'red', 'redInk', 'redTint', 'amber', 'amberInk', 'amberTint', 'blue', 'blueInk', 'blueTint', 'off'],
-  },
-  {
-    title: 'Piezas',
-    tokens: ['input', 'switchOn', 'switchThumb', 'avatarBackground', 'avatarText', 'scrim', 'viewerBackground', 'viewerText'],
   },
 ];
 

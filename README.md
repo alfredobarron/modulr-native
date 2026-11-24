@@ -21,8 +21,8 @@ files you need, write a theme with your brand, and own the code from then on.
 | Group | Components |
 |---|---|
 | Base | `Text`, `Button`, `Card`, `PressableScale` |
-| Screens | `Screen`, `ListScreen`, `FormScreen`, `AuthShell`, `Header`, `TabBar` |
-| Forms | `TextField`, `SearchField`, `Select`, `DateField`, `Switch`, `SwitchRow` |
+| Screens | `Screen`, `ListScreen`, `FormScreen`, `AuthShell`, `Header`, tab bar options |
+| Forms | `TextField`, `SearchField`, `Select`, `ThemeSelect`, `DateField`, `Switch`, `SwitchRow` |
 | Status and feedback | `Status`, `Notice`, `Toast`, `EmptyState`, `ErrorState`, `Skeleton`, `OfflineBanner` |
 | Data | `Avatar`, `ListItem`, `ListGroup`, `SectionHeading`, `FilterPills` |
 | Overlays | `BottomSheet`, image gallery |

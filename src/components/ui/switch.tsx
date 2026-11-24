@@ -4,6 +4,7 @@ import { Platform, Switch as RNSwitch, StyleSheet, View } from 'react-native';
 import { PressableScale } from '@/src/components/ui/pressable-scale';
 import { Text } from '@/src/components/ui/text';
 import { useTheme, useThemeColors } from '@/src/hooks/use-theme';
+import { fixed } from '@/src/theme/tokens';
 
 type SwitchProps = {
   value: boolean;
@@ -28,12 +29,12 @@ export function Switch({ value, onValueChange, disabled = false, accessibilityLa
       disabled={disabled}
       ios_backgroundColor={offTrack}
       onValueChange={onValueChange}
-      thumbColor={colors.switchThumb}
-      trackColor={{ false: offTrack, true: colors.switchOn }}
+      thumbColor={fixed.white}
+      trackColor={{ false: offTrack, true: colors.primary }}
       value={value}
       // En web el botón encendido se pinta con `activeThumbColor`; sin él sale
       // el verde azulado de serie.
-      {...(Platform.OS === 'web' ? { activeThumbColor: colors.switchThumb } : {})}
+      {...(Platform.OS === 'web' ? { activeThumbColor: fixed.white } : {})}
     />
   );
 }

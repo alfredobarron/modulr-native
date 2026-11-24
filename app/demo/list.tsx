@@ -4,12 +4,14 @@ import { SectionList } from 'react-native';
 
 import { CatalogControls } from '@/catalog/pieces';
 import { Button } from '@/src/components/ui/button';
+import { EmptyState } from '@/src/components/ui/empty-state';
 import { FilterPills } from '@/src/components/ui/filter-pills';
 import { Header } from '@/src/components/ui/header';
 import { ListItem } from '@/src/components/ui/list-item';
 import { ListScreen, useListContentStyle } from '@/src/components/ui/list-screen';
 import { SectionHeading } from '@/src/components/ui/section-heading';
 import { Text } from '@/src/components/ui/text';
+import { toast } from '@/src/components/ui/toast';
 import type { Tone } from '@/src/theme/tokens';
 
 type Task = { id: string; title: string; project: string; hours: number; status: { label: string; tone: Tone } };
@@ -36,6 +38,8 @@ const SECTIONS = [
 const FILTERS = [
   { key: 'todas', label: 'Todas', count: 18 },
   ...SECTIONS.map((section) => ({ key: section.key, label: section.title, count: section.data.length })),
+  // Sin tareas, para ver el vacío de una lista.
+  { key: 'archivadas', label: 'Archivadas', count: 0 },
 ];
 
 export default function ListDemo() {
@@ -47,10 +51,25 @@ export default function ListDemo() {
   return (
     <ListScreen
       footer={<Button fullWidth icon="add" label="Nueva tarea" size="lg" />}
-      header={<Header onBack={() => router.back()} right={<CatalogControls />} subtitle="18 esta semana" title="Tareas" />}>
+      header={
+        <Header
+          onBack={() => router.back()}
+          onSubtitlePress={() => toast.success('Aquí se abriría un calendario')}
+          right={<CatalogControls />}
+          subtitle="Esta semana"
+          title="Tareas"
+        />
+      }>
       <SectionList
         contentContainerStyle={contentStyle}
         keyExtractor={(item) => item.id}
+        ListEmptyComponent={
+          <EmptyState
+            icon="archive-outline"
+            subtitle="Las tareas que archives van a quedar guardadas aquí."
+            title="Nada archivado"
+          />
+        }
         ListHeaderComponent={<FilterPills active={filter} onChange={setFilter} options={FILTERS} />}
         renderItem={({ item }) => (
           <ListItem

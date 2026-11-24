@@ -8,13 +8,19 @@ import type { TextStyle } from 'react-native';
 // `createTheme` (src/theme/create-theme.ts).
 // ---------------------------------------------------------------------------
 
+// Los dos colores que ninguna marca cambia: el botón blanco del interruptor y
+// el visor de fotos, que es negro con letra blanca sea cual sea el tema.
+export const fixed = {
+  black: '#000000',
+  white: '#FFFFFF',
+} as const;
+
 export type Palette = {
   // Superficies
   background: string;
   surface: string;
   surfaceMuted: string;
   surfaceNeutral: string;
-  surfaceHighlighted: string;
 
   // Texto: tinta, cuerpo y apoyo
   text: string;
@@ -34,10 +40,6 @@ export type Palette = {
   buttonBackground: string;
   buttonText: string;
   buttonOutline: string;
-  // Botón destructivo: cada marca decide si es rojo o un contorno sobrio.
-  buttonDangerBackground: string;
-  buttonDangerText: string;
-  buttonDangerOutline: string;
 
   // Estados: color, su versión para texto (`Ink`) y su tinte de fondo. Los
   // tintes van OPACOS: un botón con tinte flota sobre contenido que scrollea.
@@ -55,17 +57,8 @@ export type Palette = {
   blueTint: string;
   off: string;
 
-  // Piezas
-  input: string;
-  // Interruptor: riel encendido y botón (el apagado usa `off`)
-  switchOn: string;
-  switchThumb: string;
-  avatarBackground: string;
-  avatarText: string;
+  // El velo detrás de una hoja
   scrim: string;
-  // Visor de fotos: siempre oscuro, sea cual sea el tema
-  viewerBackground: string;
-  viewerText: string;
 };
 
 export type ColorToken = keyof Palette;

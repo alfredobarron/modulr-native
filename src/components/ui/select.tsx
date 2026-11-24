@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { BottomSheet } from '@/src/components/ui/bottom-sheet';
 import { FieldButton, FieldFrame } from '@/src/components/ui/field';
+import { ListItem } from '@/src/components/ui/list-item';
 import { PressableScale } from '@/src/components/ui/pressable-scale';
 import { SearchField } from '@/src/components/ui/search-field';
 import { Text } from '@/src/components/ui/text';
@@ -17,6 +18,12 @@ export type SelectOption<V extends string | number = string> = {
 };
 
 type SelectProps<V extends string | number> = {
+  //   field  Un campo de formulario: etiqueta arriba y caja con borde.
+  //   row    Un renglón de menú (ícono, nombre, lo elegido y flecha), para ir
+  //          dentro de una `Card` o un `ListGroup` junto a otros ajustes.
+  variant?: 'field' | 'row';
+  // Solo en `row`: flecha a la derecha del renglón. Sin ella por defecto.
+  chevron?: boolean;
   label: string;
   hideLabel?: boolean;
   placeholder?: string;
@@ -44,6 +51,8 @@ type SelectProps<V extends string | number> = {
 // Nunca un picker nativo ni una alerta. Se ve como un campo más (misma caja
 // que `TextField`) y la opción elegida lleva palomita.
 export function Select<V extends string | number>({
+  variant = 'field',
+  chevron = false,
   label,
   hideLabel,
   placeholder = 'Elegir',
@@ -84,6 +93,88 @@ export function Select<V extends string | number>({
     changeQuery('');
   };
 
+  const sheet = (
+    <BottomSheet onClose={close} title={sheetTitle ?? label} visible={open}>
+      {/* Con buscador la hoja toma un alto fijo y alto, para que el buscador
+          quede arriba y el teclado tape solo la cola de la lista; si la hoja
+          topa, este bloque cede. Sin buscador, mide lo que sus opciones. */}
+      <View style={[styles.content, hasSearch ? { height: Math.round(windowHeight * 0.72) } : { maxHeight: Math.round(windowHeight * 0.6) }]}>
+        {hasSearch ? (
+          <SearchField label={searchPlaceholder} onChangeText={changeQuery} placeholder={searchPlaceholder} value={query} />
+        ) : null}
+
+        <FlatList
+          accessibilityRole="radiogroup"
+          contentContainerStyle={styles.list}
+          data={visibleOptions}
+          initialNumToRender={12}
+          keyboardShouldPersistTaps="handled"
+          keyExtractor={(option) => String(option.value)}
+          ListEmptyComponent={
+            <Text colorToken="textMuted" style={styles.empty}>
+              {loading ? 'Buscando…' : emptyText}
+            </Text>
+          }
+          renderItem={({ item }) => {
+            const isSelected = item.value === value;
+
+            return (
+              <PressableScale
+                accessibilityLabel={item.caption ? `${item.label}. ${item.caption}` : item.label}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: isSelected }}
+                onPress={() => {
+                  onChange(item.value);
+                  close();
+                }}
+                style={[
+                  styles.option,
+                  {
+                    // Fila plana; lo elegido, en el tinte del acento.
+                    backgroundColor: isSelected ? colors.primarySoft : 'transparent',
+                    borderRadius: theme.radius.control,
+                    minHeight: theme.size.control.md,
+                  },
+                ]}>
+                <View style={styles.optionCopy}>
+                  <Text numberOfLines={1} variant="title">
+                    {item.label}
+                  </Text>
+                  {item.caption ? (
+                    <Text colorToken="textMuted" numberOfLines={2} variant="caption">
+                      {item.caption}
+                    </Text>
+                  ) : null}
+                </View>
+                {isSelected ? <Ionicons color={colors.text} name="checkmark" size={20} /> : null}
+              </PressableScale>
+            );
+          }}
+          showsVerticalScrollIndicator={false}
+          style={styles.flexShrink}
+        />
+      </View>
+    </BottomSheet>
+  );
+
+  if (variant === 'row') {
+    return (
+      <>
+        <ListItem
+          accessibilityLabel={selected ? `${label}: ${selected.label}` : label}
+          chevron={chevron}
+          dimmed={disabled}
+          icon={icon}
+          meta={selected?.label ?? placeholder}
+          onPress={disabled ? undefined : () => setOpen(true)}
+          title={label}
+          variant="plain"
+        />
+        {sheet}
+      </>
+    );
+  }
+
   return (
     <FieldFrame disabled={disabled} errorText={errorText} hideLabel={hideLabel} hint={hint} label={label}>
       <FieldButton
@@ -95,68 +186,7 @@ export function Select<V extends string | number>({
         placeholder={placeholder}
         value={selected?.label ?? null}
       />
-
-      <BottomSheet onClose={close} title={sheetTitle ?? label} visible={open}>
-        {/* Con buscador la hoja toma un alto fijo y alto, para que el buscador
-            quede arriba y el teclado tape solo la cola de la lista; si la hoja
-            topa, este bloque cede. Sin buscador, mide lo que sus opciones. */}
-        <View style={[styles.content, hasSearch ? { height: Math.round(windowHeight * 0.72) } : { maxHeight: Math.round(windowHeight * 0.6) }]}>
-          {hasSearch ? (
-            <SearchField label={searchPlaceholder} onChangeText={changeQuery} placeholder={searchPlaceholder} value={query} />
-          ) : null}
-
-          <FlatList
-            accessibilityRole="radiogroup"
-            contentContainerStyle={styles.list}
-            data={visibleOptions}
-            initialNumToRender={12}
-            keyboardShouldPersistTaps="handled"
-            keyExtractor={(option) => String(option.value)}
-            ListEmptyComponent={
-              <Text colorToken="textMuted" style={styles.empty}>
-                {loading ? 'Buscando…' : emptyText}
-              </Text>
-            }
-            renderItem={({ item }) => {
-              const isSelected = item.value === value;
-
-              return (
-                <PressableScale
-                  accessibilityLabel={item.caption ? `${item.label}. ${item.caption}` : item.label}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: isSelected }}
-                  onPress={() => {
-                    onChange(item.value);
-                    close();
-                  }}
-                  style={[
-                    styles.option,
-                    {
-                      // Fila plana; lo elegido, en el tinte del acento.
-                      backgroundColor: isSelected ? colors.primarySoft : 'transparent',
-                      borderRadius: theme.radius.control,
-                      minHeight: theme.size.control.md,
-                    },
-                  ]}>
-                  <View style={styles.optionCopy}>
-                    <Text numberOfLines={1} variant="title">
-                      {item.label}
-                    </Text>
-                    {item.caption ? (
-                      <Text colorToken="textMuted" numberOfLines={2} variant="caption">
-                        {item.caption}
-                      </Text>
-                    ) : null}
-                  </View>
-                  {isSelected ? <Ionicons color={colors.text} name="checkmark" size={20} /> : null}
-                </PressableScale>
-              );
-            }}
-            showsVerticalScrollIndicator={false}
-            style={styles.flexShrink}
-          />
-        </View>
-      </BottomSheet>
+      {sheet}
     </FieldFrame>
   );
 }

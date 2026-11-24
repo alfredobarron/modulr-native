@@ -1,141 +1,200 @@
-import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import type { BottomTabBarButtonProps, BottomTabNavigationOptions } from 'expo-router/js-tabs';
+import { PlatformPressable } from 'expo-router/react-navigation';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PressableScale } from '@/src/components/ui/pressable-scale';
 import { FloatingMaterial } from '@/src/components/ui/screen-overlays';
-import { Text } from '@/src/components/ui/text';
 import { CONTENT_MAX_WIDTH, TABLET_BREAKPOINT } from '@/src/hooks/use-responsive-style';
-import { useTheme, useThemeColors } from '@/src/hooks/use-theme';
+import { fontStyle, useTheme, useThemeColors } from '@/src/hooks/use-theme';
 
-const ICON_SIZE = 24;
-
-// El menú principal de la app. Una sola pieza con dos formas, según
-// `tabBar.variant` del tema:
+// El menú principal es la barra de pestañas de la LIBRERÍA (expo-router), con
+// los ajustes ya probados en teléfonos. No se reescribe: se configura.
 //
-//   floating  Cápsula separada de las orillas; el contenido pasa por detrás.
+//   const tabBar = useTabBar();
+//   <Tabs screenOptions={tabBar}>
+//
+// Dos formas, según `tabBar.variant` del tema:
+//
+//   floating  Cápsula separada de las orillas, translúcida; el contenido pasa
+//             por detrás.
 //   docked    Barra pegada al fondo, de orilla a orilla.
 //
-// Se monta una vez en el layout de pestañas:
+// Cada pestaña da su `title` y su `tabBarIcon`. El ícono activo va en el
+// acento y el resto en apoyo; la etiqueta activa, en tinta (el acento no
+// siempre se lee como texto):
 //
-//   <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
-//
-// Cada pestaña da su `title` y su `tabBarIcon`. Una pestaña con `href: null`
-// no sale. Para una acción central que no es pestaña (escanear, pedir), esa
-// pantalla define `tabBarButton` y aquí se pinta tal cual en su lugar.
-export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+//   tabBarIcon: ({ focused, color }) => (
+//     <Ionicons color={focused ? colors.primary : (color as string)} name="home" size={TAB_ICON_SIZE} />
+//   )
+
+export const TAB_ICON_SIZE = 24;
+
+// Centra el bloque ícono + etiqueta, que la librería ancla ARRIBA. Lo que
+// quiera centrarse respecto a la barra COMPLETA (el botón central) debe
+// cancelarlo.
+const FLOATING_PADDING_TOP = 2;
+
+// Fondo translúcido de la barra flotante: el material de lo que flota, con el
+// borde que la despega del contenido. Sin sombra.
+function FloatingTabBarBackground() {
+  const theme = useTheme();
+  const colors = useThemeColors();
+
+  return (
+    <View
+      style={[
+        styles.background,
+        { borderColor: colors.border, borderRadius: theme.tabBar.radius, borderWidth: theme.border.width },
+      ]}>
+      <FloatingMaterial color={colors.surface} />
+    </View>
+  );
+}
+
+// Botón de cada pestaña SIN la onda de Android: el de la librería trae una
+// onda sin borde que se sale del botón y, en las pestañas de las orillas,
+// rebasa la barra flotante (un velo oscuro en los bordes). iOS no tiene onda.
+function TabBarButton(props: BottomTabBarButtonProps) {
+  return <PlatformPressable {...props} pressColor="transparent" />;
+}
+
+export function useTabBar(): BottomTabNavigationOptions {
   const theme = useTheme();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { tabBar } = theme;
-  const floating = tabBar.variant === 'floating';
-  // En tablet el menú flotante se acota al ancho del contenido.
-  const sideMargin =
-    floating && width >= TABLET_BREAKPOINT ? Math.max((width - CONTENT_MAX_WIDTH) / 2, tabBar.sideMargin) : tabBar.sideMargin;
+  const isTablet = width >= TABLET_BREAKPOINT;
+  const labelType = theme.type.tab;
 
-  const items = state.routes.map((route, index) => {
-    const { options } = descriptors[route.key];
+  const common: BottomTabNavigationOptions = {
+    headerShown: false,
+    // Sin transición entre pestañas: lo que se usa decenas de veces al día no
+    // se anima.
+    animation: 'none',
+    tabBarActiveTintColor: colors.text,
+    tabBarInactiveTintColor: colors.textMuted,
+    tabBarLabelPosition: 'below-icon',
+    tabBarButton: (props) => <TabBarButton {...props} />,
+  };
 
-    if (options.hidden) {
-      return null;
-    }
+  if (tabBar.variant === 'docked') {
+    const bottomPadding = Math.max(insets.bottom, 4);
 
-    const focused = state.index === index;
-    const label = options.title ?? route.name;
-
-    if (options.tabBarButton) {
-      return (
-        <View key={route.key} style={styles.item}>
-          {options.tabBarButton({ children: null } as never)}
-        </View>
-      );
-    }
-
-    const onPress = () => {
-      const event = emitter.emit({ canPreventDefault: true, target: route.key, type: 'tabPress' });
-
-      if (!focused && !event.defaultPrevented) {
-        navigateToTab(route.key);
-      }
-    };
-
-    // El activo lleva el ícono en el acento y la etiqueta en tinta (el acento
-    // no siempre se lee como texto); los demás, en apoyo.
-    const iconColor = focused ? colors.primary : colors.textMuted;
-
-    return (
-      <Pressable
-        accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-        accessibilityRole="tab"
-        accessibilityState={{ selected: focused }}
-        key={route.key}
-        onLongPress={() => emitter.emit({ target: route.key, type: 'tabLongPress' })}
-        onPress={onPress}
-        style={styles.item}>
-        {options.tabBarIcon?.({ color: iconColor, focused, size: ICON_SIZE })}
-        <Text colorToken={focused ? 'text' : 'textMuted'} numberOfLines={1} variant="tab">
-          {label}
-        </Text>
-      </Pressable>
-    );
-  });
-
-  if (floating) {
-    return (
-      <View
-        style={[
-          styles.floating,
-          {
-            borderColor: colors.border,
-            borderRadius: tabBar.radius,
-            borderWidth: theme.border.width,
-            bottom: insets.bottom + tabBar.bottomMargin,
-            height: tabBar.height,
-            left: sideMargin,
-            right: sideMargin,
-          },
-        ]}>
-        <FloatingMaterial color={colors.surface} />
-        <View accessibilityRole="tablist" style={styles.row}>
-          {items}
-        </View>
-      </View>
-    );
-  }
-
-  return (
-    <View
-      style={{
+    return {
+      ...common,
+      tabBarLabelStyle: {
+        ...fontStyle(theme, labelType.font),
+        fontSize: labelType.size,
+        marginTop: 2,
+      },
+      tabBarStyle: {
         backgroundColor: colors.surface,
         borderTopColor: colors.border,
         borderTopWidth: theme.border.width,
-        paddingBottom: insets.bottom,
-      }}>
-      {/* Alto fijo y SIN `flex: 1`: en el teléfono un hijo con flex dentro de un
-          padre sin alto propio se aplasta a cero (en web no), y el menú no se veía. */}
-      <View accessibilityRole="tablist" style={[styles.dockedRow, { height: tabBar.height }]}>
-        {items}
-      </View>
+        height: tabBar.height + bottomPadding,
+        paddingBottom: bottomPadding,
+        paddingTop: 4,
+        // En tablet la barra se acota al ancho del contenido.
+        ...(isTablet ? { alignSelf: 'center', maxWidth: CONTENT_MAX_WIDTH, width: '100%' } : null),
+      },
+    };
+  }
+
+  const horizontalInset = isTablet ? Math.max((width - CONTENT_MAX_WIDTH) / 2, tabBar.sideMargin) : tabBar.sideMargin;
+
+  return {
+    ...common,
+    // El bloque ícono + etiqueta vive en un Pressable interno anclado ARRIBA
+    // (flex-start + relleno de la librería): el relleno inferior de la barra
+    // no lo mueve. El centrado se logra con el relleno superior y el alto del
+    // bloque (interlineado de la etiqueta y su margen). Con menos interlineado
+    // se recorta el descendente de la «g».
+    tabBarLabelStyle: {
+      ...fontStyle(theme, labelType.font),
+      fontSize: labelType.size,
+      lineHeight: labelType.lineHeight,
+      marginTop: -2,
+    },
+    tabBarBackground: () => <FloatingTabBarBackground />,
+    // Cápsula flotante: despegada de los bordes, con el contenido pasando por
+    // detrás (posición absoluta).
+    // OJO: la barra de la librería usa las propiedades lógicas start/end (ganan
+    // sobre left/right), por eso los márgenes laterales van como start/end.
+    tabBarStyle: {
+      backgroundColor: 'transparent',
+      borderTopWidth: 0,
+      bottom: Math.max(insets.bottom, 0) + tabBar.bottomMargin,
+      elevation: 0,
+      end: horizontalInset,
+      height: tabBar.height,
+      // La librería mete un relleno inferior igual al margen seguro DENTRO de
+      // la barra. Aquí sobra: la barra ya flota por encima de él. Sin esto, en
+      // iOS el área de contenido se encoge y todo lo que se centra sube.
+      paddingBottom: 0,
+      paddingTop: FLOATING_PADDING_TOP,
+      position: 'absolute',
+      start: horizontalInset,
+    },
+  };
+}
+
+type TabBarActionProps = {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  // Nombre para lector de pantalla: el botón no lleva etiqueta a la vista.
+  accessibilityLabel: string;
+  onPress: () => void;
+};
+
+// La acción principal de la app, al centro del menú y disponible desde
+// cualquier pestaña: un círculo con el color del botón principal. No es una
+// pestaña: se pone como `tabBarButton` de una ruta que no muestra nada.
+//
+//   <Tabs.Screen
+//     name="create"
+//     options={{ title: '', tabBarButton: () => <TabBarAction accessibilityLabel="Nuevo" icon="add" onPress={create} /> }}
+//   />
+export function TabBarAction({ icon, accessibilityLabel, onPress }: TabBarActionProps) {
+  const theme = useTheme();
+  const colors = useThemeColors();
+  const floating = theme.tabBar.variant === 'floating';
+  // Casi todo el alto de la barra: 2 de margen arriba y abajo.
+  const size = theme.tabBar.height - 4;
+
+  return (
+    <View
+      style={[
+        styles.actionSlot,
+        // El espacio del botón cubre la barra COMPLETA: su altura y el margen
+        // negativo cancelan el relleno superior del contenedor, así el botón
+        // queda centrado respecto a la barra y no respecto al área de
+        // contenido. Nada de transform aquí: el de PressableScale lo pisa.
+        { height: theme.tabBar.height, marginTop: floating ? -FLOATING_PADDING_TOP : -4 },
+      ]}>
+      <PressableScale
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+        style={[styles.action, { backgroundColor: colors.buttonBackground, borderRadius: size / 2, height: size, width: size }]}>
+        <Ionicons color={colors.buttonText} name={icon} size={26} />
+      </PressableScale>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  floating: {
-    overflow: 'hidden',
-    position: 'absolute',
-  },
-  item: {
+  action: {
     alignItems: 'center',
-    flex: 1,
-    gap: 2,
     justifyContent: 'center',
   },
-  dockedRow: {
-    flexDirection: 'row',
-  },
-  row: {
+  actionSlot: {
+    alignItems: 'center',
     flex: 1,
-    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  background: {
+    ...StyleSheet.absoluteFill,
+    overflow: 'hidden',
   },
 });

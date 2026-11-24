@@ -54,7 +54,7 @@ export function Avatar({ name, photoUrl, cacheKey, size = 44, shape = 'circle', 
     <View
       style={[
         styles.face,
-        { backgroundColor: colors.avatarBackground, borderRadius: radius, height: size, width: size },
+        { backgroundColor: colors.primarySoft, borderRadius: radius, height: size, width: size },
       ]}>
       {showPhoto ? (
         <Image
@@ -65,7 +65,7 @@ export function Avatar({ name, photoUrl, cacheKey, size = 44, shape = 'circle', 
           style={{ height: size, width: size }}
         />
       ) : (
-        <Text style={[fontStyle(theme, 'bold'), { color: colors.avatarText, fontSize: size * 0.42, lineHeight: size * 0.52 }]}>
+        <Text style={[fontStyle(theme, 'bold'), { color: colors.link, fontSize: size * 0.42, lineHeight: size * 0.52 }]}>
           {initial}
         </Text>
       )}

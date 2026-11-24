@@ -19,7 +19,6 @@ export const modulrTheme: Theme = {
       surface: '#FFFFFF',
       surfaceMuted: '#EDEDEC',
       surfaceNeutral: 'rgba(46,46,48,0.07)',
-      surfaceHighlighted: '#FFF3E3',
 
       text: CARBON,
       body: '#4A4A4D',
@@ -37,9 +36,6 @@ export const modulrTheme: Theme = {
       buttonBackground: LADRILLO,
       buttonText: CARBON,
       buttonOutline: 'rgba(46,46,48,0.45)',
-      buttonDangerBackground: '#FCEDED',
-      buttonDangerText: '#C42B2B',
-      buttonDangerOutline: 'transparent',
 
       green: '#3FA828',
       greenInk: '#2B7A14',
@@ -55,21 +51,13 @@ export const modulrTheme: Theme = {
       blueTint: '#E6EFFB',
       off: '#A5A5AA',
 
-      input: '#FFFFFF',
-      switchOn: LADRILLO,
-      switchThumb: '#FFFFFF',
-      avatarBackground: '#FFF3E3',
-      avatarText: '#A85A00',
       scrim: 'rgba(46,46,48,0.45)',
-      viewerBackground: '#000000',
-      viewerText: '#FFFFFF',
     },
     dark: {
       background: '#161617',
       surface: '#212123',
       surfaceMuted: '#2B2B2E',
       surfaceNeutral: 'rgba(255,255,255,0.09)',
-      surfaceHighlighted: '#3B2D1B',
 
       text: '#F4F4F5',
       body: '#C9C9CE',
@@ -85,9 +73,6 @@ export const modulrTheme: Theme = {
       buttonBackground: LADRILLO,
       buttonText: CARBON,
       buttonOutline: 'rgba(255,255,255,0.42)',
-      buttonDangerBackground: '#402B2E',
-      buttonDangerText: '#FF8A8C',
-      buttonDangerOutline: 'transparent',
 
       green: '#5BD44A',
       greenInk: '#7BD862',
@@ -103,14 +88,7 @@ export const modulrTheme: Theme = {
       blueTint: '#293342',
       off: '#6F6F76',
 
-      input: '#212123',
-      switchOn: LADRILLO,
-      switchThumb: '#FFFFFF',
-      avatarBackground: '#3B2D1B',
-      avatarText: '#FFC27A',
       scrim: 'rgba(0,0,0,0.6)',
-      viewerBackground: '#000000',
-      viewerText: '#FFFFFF',
     },
   },
   fonts: {

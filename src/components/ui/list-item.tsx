@@ -34,13 +34,18 @@ type ListItemProps = {
   dimmed?: boolean;
   // Renglón destructivo de un menú («Eliminar cuenta»): título e ícono en rojo.
   danger?: boolean;
+  // Flecha a la derecha. Regla: va SOLO cuando el renglón lleva a otra
+  // pantalla. No va en el que abre una hoja ahí mismo (ya muestra su valor
+  // bajo el nombre) ni en el que ejecuta una acción.
+  chevron?: boolean;
 };
 
 const CHIP = 40;
+// Aire arriba y abajo de un renglón sin caja.
+const PLAIN_PADDING = 10;
 
 // El renglón de toda lista: lo que identifica, el título, una línea de estado
-// y datos, y algo a la derecha. Sin flecha: el renglón entero ya se lee
-// tocable.
+// y datos, y algo a la derecha.
 export function ListItem({
   title,
   onPress,
@@ -54,6 +59,7 @@ export function ListItem({
   variant = 'card',
   dimmed = false,
   danger = false,
+  chevron = false,
 }: ListItemProps) {
   const theme = useTheme();
   const colors = useThemeColors();
@@ -68,7 +74,7 @@ export function ListItem({
           borderWidth: theme.border.width,
           padding: theme.spacing.cardPadding,
         }
-      : { minHeight: theme.size.control.lg, paddingVertical: 10 };
+      : { minHeight: theme.size.control.lg, paddingVertical: PLAIN_PADDING };
 
   const content = (
     <>
@@ -103,6 +109,7 @@ export function ListItem({
         ) : null}
       </View>
       {trailing}
+      {chevron ? <Ionicons color={colors.textMuted} name="chevron-forward" size={18} /> : null}
     </>
   );
 
@@ -135,7 +142,7 @@ export function ListItemSkeleton({ variant = 'card', detail = false }: { variant
               borderWidth: theme.border.width,
               padding: theme.spacing.cardPadding,
             }
-          : { minHeight: theme.size.control.lg, paddingVertical: 10 },
+          : { minHeight: theme.size.control.lg, paddingVertical: PLAIN_PADDING },
       ]}>
       <Skeleton borderRadius={theme.radius.control} height={CHIP} width={CHIP} />
       <View style={[styles.copy, styles.skeletonCopy]}>
@@ -149,13 +156,18 @@ export function ListItemSkeleton({ variant = 'card', detail = false }: { variant
 
 // Varios `ListItem` en `plain` como un solo bloque, separados por una línea
 // fina: un menú de cuenta, las opciones de un perfil. Va dentro de una `Card`
-// o directo sobre el fondo.
+// o directo sobre el fondo. También con un solo renglón: así queda al mismo
+// margen que los demás bloques.
+//
+// El primer renglón no deja aire arriba ni el último abajo: el borde lo pone
+// la tarjeta, y así todas las tarjetas quedan con el mismo margen, lleven
+// renglones o no.
 export function ListGroup({ children }: PropsWithChildren) {
   const colors = useThemeColors();
   const items = Children.toArray(children);
 
   return (
-    <View>
+    <View style={styles.group}>
       {items.map((child, index) => (
         <Fragment key={index}>
           {index > 0 ? <View style={[styles.separator, { backgroundColor: colors.border }]} /> : null}
@@ -184,6 +196,10 @@ const styles = StyleSheet.create({
     height: 7,
     width: 7,
   },
+  // Cancela el aire del primer renglón hacia arriba y del último hacia abajo.
+  group: {
+    marginVertical: -PLAIN_PADDING,
+  },
   metaRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -198,8 +214,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
+  // El aire ENTRE renglones va aquí, en la línea, y no en cada renglón: así el
+  // primero y el último no se separan de más del borde de la tarjeta.
   separator: {
     height: StyleSheet.hairlineWidth,
+    marginVertical: 4,
   },
   skeletonCopy: {
     gap: 8,
