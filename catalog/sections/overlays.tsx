@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Section } from '@/catalog/pieces';
 import { Avatar } from '@/src/components/ui/avatar';
 import { BottomSheet } from '@/src/components/ui/bottom-sheet';
+import { ConfirmSheet } from '@/src/components/ui/confirm-sheet';
 import { Button } from '@/src/components/ui/button';
 import { gallery } from '@/src/components/ui/image-gallery';
 import { PressableScale } from '@/src/components/ui/pressable-scale';
@@ -17,11 +18,29 @@ const PHOTOS = ['modulr-1', 'modulr-2', 'modulr-3', 'modulr-4'].map((seed) => ({
 }));
 
 export function OverlaysSections() {
-  const [sheet, setSheet] = useState<'simple' | 'form' | 'locked' | null>(null);
+  const [sheet, setSheet] = useState<'simple' | 'form' | 'locked' | 'confirm' | null>(null);
   const close = () => setSheet(null);
 
   return (
     <>
+      <Section
+        file="src/components/ui/confirm-sheet.tsx"
+        note="Para confirmar lo que borra, quita o desactiva. Es la regla: nunca la alerta del sistema. El botón toma el estilo destructivo de la marca."
+        title="Confirmar">
+        <View style={styles.row}>
+          <Button label="Eliminar la tarea" onPress={() => setSheet('confirm')} variant="secondary" />
+        </View>
+
+        <ConfirmSheet
+          confirmLabel="Sí, eliminarla"
+          message="Se borra con sus notas y no se puede deshacer."
+          onClose={close}
+          onConfirm={close}
+          title="¿Eliminar esta tarea?"
+          visible={sheet === 'confirm'}
+        />
+      </Section>
+
       <Section
         file="src/components/ui/bottom-sheet.tsx"
         note="Lo que se elige o se confirma sin salir de la pantalla. Se cierra arrastrando, tocando fuera o con la «x»."

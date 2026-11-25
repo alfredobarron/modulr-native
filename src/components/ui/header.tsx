@@ -36,7 +36,7 @@ export function Header({ title, subtitle, onSubtitlePress, onBack, right, size }
     <View style={[styles.row, { minHeight: theme.size.control.sm + 2 }]}>
       {onBack ? (
         <PressableScale accessibilityLabel="Regresar" hitSlop={10} onPress={onBack} style={styles.back}>
-          <Ionicons color={colors.text} name="arrow-back" size={22} />
+          <Ionicons color={colors.text} name={theme.icons.back} size={22} />
         </PressableScale>
       ) : null}
       <View style={styles.copy}>

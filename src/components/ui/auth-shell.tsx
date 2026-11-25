@@ -49,7 +49,7 @@ export function AuthShell({ logo, title, description, onBack, children }: AuthSh
         {onBack ? (
           <View style={[styles.bar, { paddingHorizontal: theme.spacing.screenHorizontal }]}>
             <PressableScale accessibilityLabel="Regresar" hitSlop={12} onPress={onBack} style={styles.back}>
-              <Ionicons color={colors.text} name="arrow-back" size={22} />
+              <Ionicons color={colors.text} name={theme.icons.back} size={22} />
             </PressableScale>
           </View>
         ) : null}

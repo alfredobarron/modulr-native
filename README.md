@@ -25,7 +25,7 @@ files you need, write a theme with your brand, and own the code from then on.
 | Forms | `TextField`, `SearchField`, `Select`, `ThemeSelect`, `DateField`, `Switch`, `SwitchRow` |
 | Status and feedback | `Status`, `Notice`, `Toast`, `EmptyState`, `ErrorState`, `Skeleton`, `OfflineBanner` |
 | Data | `Avatar`, `ListItem`, `ListGroup`, `SectionHeading`, `FilterPills` |
-| Overlays | `BottomSheet`, image gallery |
+| Overlays | `BottomSheet`, `ConfirmSheet` (confirm instead of the system alert), image gallery |
 
 A few things it takes care of so each screen does not have to:
 

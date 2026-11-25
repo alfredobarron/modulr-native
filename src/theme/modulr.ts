@@ -149,6 +149,12 @@ export const modulrTheme: Theme = {
     pressDuration: 160,
     disabledOpacity: 0.4,
   },
+  destructive: {
+    variant: 'danger',
+  },
+  icons: {
+    back: 'arrow-back',
+  },
   tabBar: {
     variant: 'floating',
     height: 58,

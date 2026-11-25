@@ -1,4 +1,8 @@
+import type { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
 import type { TextStyle } from 'react-native';
+
+export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 // ---------------------------------------------------------------------------
 // Contrato del tema de Modulr. Todo lo que una marca puede vestir vive aquí:
@@ -150,6 +154,17 @@ export type Theme = {
     pressScale: number;
     pressDuration: number;
     disabledOpacity: number;
+  };
+  // Cómo se viste lo que borra o quita al confirmarlo (`ConfirmSheet`): con el
+  // tono de peligro del tema (`danger`) o sobrio, en contorno (`secondary`).
+  destructive: {
+    variant: 'danger' | 'secondary';
+  };
+  // Los íconos que una marca puede cambiar sin tocar los componentes.
+  icons: {
+    // Regresar: el del header, el de la pantalla de entrar y el que flota
+    // sobre un mapa a pantalla completa.
+    back: IconName;
   };
   tabBar: {
     // `floating`: cápsula separada del borde. `docked`: pegada al fondo.

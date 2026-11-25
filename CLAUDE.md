@@ -32,6 +32,9 @@ estilo neutro; cada app lo copia y lo viste con su marca. No es un paquete: se d
   (el menú, por ejemplo, es la barra de la librería con sus ajustes, no una propia).
 - **Lo tocable es siempre un `PressableScale`** y lleva nombre para lector de pantalla. Excepciones:
   los filtros y el menú de pestañas, que no se animan.
+- **Para confirmar se usa `ConfirmSheet`, nunca `Alert.alert`.** La alerta del sistema no lleva el
+  tema y se ve distinta en cada teléfono. Cómo se ve lo destructivo lo decide la marca en el tema
+  (`destructive.variant`), no cada pantalla.
 - **La flecha de un renglón (`chevron`) va solo cuando lleva a otra pantalla.** No va en el que abre
   una hoja ahí mismo (ya muestra su valor bajo el nombre) ni en el que ejecuta una acción.
 - **Si un token falta, se agrega al contrato** (`tokens.ts` y `modulr.ts`), no se escribe el valor
