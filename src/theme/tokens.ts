@@ -160,6 +160,16 @@ export type Theme = {
   destructive: {
     variant: 'danger' | 'secondary';
   };
+  // El recuadro del ícono de un `ListItem`: `neutral` gris con el ícono en tinta; `accent` del tinte
+  // del acento con el ícono en el color de enlace.
+  listItem: {
+    chip: 'neutral' | 'accent';
+  };
+  // El buscador de una lista (`SearchField`): `field` con la caja de un campo; `pill` en píldora del
+  // alto de un botón, con el filete de las tarjetas.
+  search: {
+    shape: 'field' | 'pill';
+  };
   // Los íconos que una marca puede cambiar sin tocar los componentes.
   icons: {
     // Regresar: el del header, el de la pantalla de entrar y el que flota

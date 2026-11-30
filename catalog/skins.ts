@@ -67,6 +67,10 @@ const auroraTheme = createTheme({
   radius: { control: 6, card: 8, sheet: 14, button: 999 },
   size: { control: { sm: 34, md: 42, lg: 50 } },
   border: { emphasis: 1.5 },
+  // El buscador en píldora: comprueba la otra forma de `search.shape`.
+  search: { shape: 'pill' },
+  // La ficha de los renglones en el tinte del acento.
+  listItem: { chip: 'accent' },
   tabBar: { variant: 'docked', height: 56 },
 });
 

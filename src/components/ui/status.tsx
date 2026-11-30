@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { Text } from '@/src/components/ui/text';
@@ -16,20 +17,24 @@ type StatusProps = {
   //   tint   Píldora del color del tono, sin punto. Cuando el estado debe
   //          saltar a la vista entre varios (un tablero).
   variant?: 'dot' | 'badge' | 'tint';
+  // Un ícono antes de la palabra, en `tint` (una palomita en «Listo»): así el
+  // estado no depende solo del color.
+  icon?: React.ComponentProps<typeof Ionicons>['name'];
   style?: StyleProp<ViewStyle>;
 };
 
 const DOT = 7;
 
 // El estado de algo, en una sola pieza: una tarea, un pago, una cuenta.
-export function Status({ label, tone = 'neutral', variant = 'dot', style }: StatusProps) {
+export function Status({ label, tone = 'neutral', variant = 'dot', icon, style }: StatusProps) {
   const theme = useTheme();
   const colors = useThemeColors();
   const palette = toneColors(colors, tone);
 
   if (variant === 'tint') {
     return (
-      <View style={[styles.pill, { backgroundColor: palette.tint, borderRadius: theme.radius.pill }, style]}>
+      <View style={[styles.pill, styles.row, { backgroundColor: palette.tint, borderRadius: theme.radius.pill }, style]}>
+        {icon ? <Ionicons color={palette.ink} name={icon} size={theme.type.label.size} /> : null}
         <Text style={{ color: palette.ink }} variant="label">
           {label}
         </Text>

@@ -63,9 +63,10 @@ export function FormsSections() {
 
       <Section
         file="src/components/ui/search-field.tsx"
-        note="Un campo sin etiqueta a la vista, con lupa y la «x» que limpia de un toque."
+        note="Un campo sin etiqueta a la vista, con lupa y la «x» que limpia de un toque. Su forma la pone el tema (search.shape: la caja de un campo o una píldora). En una hoja o tarjeta va en tone=«sunken»: del gris del fondo y sin borde."
         title="Buscador">
         <SearchField label="Buscar tareas" onChangeText={setQuery} placeholder="Buscar tareas" value={query} />
+        <SearchField label="Buscar en una hoja" onChangeText={setQuery} placeholder="En una hoja (sunken)" tone="sunken" value={query} />
       </Section>
 
       <Section

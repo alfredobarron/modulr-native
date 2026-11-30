@@ -152,6 +152,12 @@ export const modulrTheme: Theme = {
   destructive: {
     variant: 'danger',
   },
+  listItem: {
+    chip: 'neutral',
+  },
+  search: {
+    shape: 'field',
+  },
   icons: {
     back: 'arrow-back',
   },

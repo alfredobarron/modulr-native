@@ -53,6 +53,12 @@ export function FeedbackSections() {
             ))}
           </View>
         </Example>
+        <Example title="tint con ícono · para que no dependa solo del color">
+          <View style={styles.row}>
+            <Status icon="checkmark" label="Listo" tone="success" variant="tint" />
+            <Status icon="time-outline" label="Por vencer" tone="warning" variant="tint" />
+          </View>
+        </Example>
       </Section>
 
       <Section

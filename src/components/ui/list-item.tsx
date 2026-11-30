@@ -64,6 +64,7 @@ export function ListItem({
   const theme = useTheme();
   const colors = useThemeColors();
   const ink = danger ? colors.redInk : dimmed ? colors.textMuted : colors.text;
+  const accentChip = theme.listItem.chip === 'accent';
 
   const boxStyle =
     variant === 'card'
@@ -80,8 +81,15 @@ export function ListItem({
     <>
       {leading ??
         (icon ? (
-          <View style={[styles.chip, { backgroundColor: colors.surfaceMuted, borderRadius: theme.radius.control }]}>
-            <Ionicons color={ink} name={icon} size={20} />
+          <View
+            style={[
+              styles.chip,
+              {
+                backgroundColor: accentChip && !danger && !dimmed ? colors.primarySoft : colors.surfaceMuted,
+                borderRadius: theme.radius.control,
+              },
+            ]}>
+            <Ionicons color={accentChip && !danger && !dimmed ? colors.link : ink} name={icon} size={20} />
           </View>
         ) : null)}
       <View style={styles.copy}>

@@ -100,7 +100,13 @@ export function Select<V extends string | number>({
           topa, este bloque cede. Sin buscador, mide lo que sus opciones. */}
       <View style={[styles.content, hasSearch ? { height: Math.round(windowHeight * 0.72) } : { maxHeight: Math.round(windowHeight * 0.6) }]}>
         {hasSearch ? (
-          <SearchField label={searchPlaceholder} onChangeText={changeQuery} placeholder={searchPlaceholder} value={query} />
+          <SearchField
+            label={searchPlaceholder}
+            onChangeText={changeQuery}
+            placeholder={searchPlaceholder}
+            tone="sunken"
+            value={query}
+          />
         ) : null}
 
         <FlatList
