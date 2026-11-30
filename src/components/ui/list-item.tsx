@@ -134,7 +134,16 @@ export function ListItem({
 
 // La silueta de un `ListItem` mientras carga: mismas medidas, para que la
 // lista no brinque al llegar los datos.
-export function ListItemSkeleton({ variant = 'card', detail = false }: { variant?: 'card' | 'plain'; detail?: boolean }) {
+// `icon={false}` para los renglones que no llevan recuadro a la izquierda.
+export function ListItemSkeleton({
+  variant = 'card',
+  detail = false,
+  icon = true,
+}: {
+  variant?: 'card' | 'plain';
+  detail?: boolean;
+  icon?: boolean;
+}) {
   const theme = useTheme();
   const colors = useThemeColors();
 
@@ -152,7 +161,7 @@ export function ListItemSkeleton({ variant = 'card', detail = false }: { variant
             }
           : { minHeight: theme.size.control.lg, paddingVertical: PLAIN_PADDING },
       ]}>
-      <Skeleton borderRadius={theme.radius.control} height={CHIP} width={CHIP} />
+      {icon ? <Skeleton borderRadius={theme.radius.control} height={CHIP} width={CHIP} /> : null}
       <View style={[styles.copy, styles.skeletonCopy]}>
         <Skeleton height={14} width="60%" />
         <Skeleton height={12} width="40%" />

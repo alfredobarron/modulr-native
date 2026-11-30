@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
+import { LoadingDots } from '@/src/components/ui/loading-dots';
 import { PressableScale } from '@/src/components/ui/pressable-scale';
 import { Text } from '@/src/components/ui/text';
 import { useTheme, useThemeColors } from '@/src/hooks/use-theme';
@@ -143,7 +144,11 @@ export function Button({
       </View>
       {loading ? (
         <View pointerEvents="none" style={styles.spinner}>
-          <ActivityIndicator color={skin.foreground} size="small" />
+          {theme.button.loading === 'dots' ? (
+            <LoadingDots color={skin.foreground} size={size === 'sm' ? 7 : 9} />
+          ) : (
+            <ActivityIndicator color={skin.foreground} size="small" />
+          )}
         </View>
       ) : null}
     </PressableScale>
@@ -151,6 +156,7 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
+
   base: {
     alignItems: 'center',
     justifyContent: 'center',

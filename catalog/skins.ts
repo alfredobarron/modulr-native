@@ -71,6 +71,8 @@ const auroraTheme = createTheme({
   search: { shape: 'pill' },
   // La ficha de los renglones en el tinte del acento.
   listItem: { chip: 'accent' },
+  // Cargando con tres puntos en vez del indicador del sistema.
+  button: { loading: 'dots' },
   tabBar: { variant: 'docked', height: 56 },
 });
 

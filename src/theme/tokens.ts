@@ -160,6 +160,11 @@ export type Theme = {
   destructive: {
     variant: 'danger' | 'secondary';
   };
+  // Cómo dice un `Button` que está cargando: el indicador del sistema (`spinner`) o tres puntos que
+  // se encienden uno tras otro (`dots`), en el color de su letra.
+  button: {
+    loading: 'spinner' | 'dots';
+  };
   // El recuadro del ícono de un `ListItem`: `neutral` gris con el ícono en tinta; `accent` del tinte
   // del acento con el ícono en el color de enlace.
   listItem: {

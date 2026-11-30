@@ -152,6 +152,9 @@ export const modulrTheme: Theme = {
   destructive: {
     variant: 'danger',
   },
+  button: {
+    loading: 'spinner',
+  },
   listItem: {
     chip: 'neutral',
   },
