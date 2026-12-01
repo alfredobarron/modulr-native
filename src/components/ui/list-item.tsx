@@ -116,7 +116,9 @@ export function ListItem({
           </Text>
         ) : null}
       </View>
-      {trailing}
+      {/* En su caja, centrada en el renglón: un `Status` trae `alignSelf: 'flex-start'` y sin ella
+          se pegaría arriba, desalineado de la flecha. */}
+      {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
       {chevron ? <Ionicons color={colors.textMuted} name="chevron-forward" size={18} /> : null}
     </>
   );
@@ -196,6 +198,10 @@ export function ListGroup({ children }: PropsWithChildren) {
 }
 
 const styles = StyleSheet.create({
+  trailing: {
+    alignItems: 'flex-end',
+    flexShrink: 0,
+  },
   chip: {
     alignItems: 'center',
     height: CHIP,

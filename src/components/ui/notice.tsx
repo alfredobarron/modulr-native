@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PressableScale } from '@/src/components/ui/pressable-scale';
@@ -9,7 +10,8 @@ import type { Tone } from '@/src/theme/tokens';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 type NoticeProps = {
-  text: string;
+  // Texto, o piezas de `Text` anidadas (una negrita, un resaltado) que heredan su estilo.
+  text: ReactNode;
   // Encabezado opcional, cuando el aviso necesita nombre («Cuenta sin verificar»).
   title?: string;
   // `primary` (por defecto) es el aviso normal del sistema; `warning` pide
