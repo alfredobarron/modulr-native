@@ -32,6 +32,7 @@ export function textStyle(theme: Theme, variant: TextVariant): TextStyle {
     lineHeight: token.lineHeight,
     letterSpacing: token.letterSpacing,
     fontVariant: token.tabular ? ['tabular-nums'] : undefined,
+    textTransform: token.uppercase ? 'uppercase' : undefined,
   };
 }
 

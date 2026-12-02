@@ -63,6 +63,25 @@ export type Palette = {
 
   // El velo detrás de una hoja
   scrim: string;
+
+  // El bloque invertido: un resumen que pesa más que las tarjetas (fondo oscuro en claro,
+  // un tono abajo del fondo en oscuro), con su letra y su letra de apoyo.
+  inverse: string;
+  inverseText: string;
+  inverseMuted: string;
+  /** Lo que se lee pero ya no cuenta en el bloque invertido: lo tachado. */
+  inverseFaint: string;
+  /** El conteo dentro de una pastilla encendida (fondo de tinta). */
+  pillCountOn: string;
+  // La barra del bloque invertido: lo firme, lo que sigue en curso y el riel apagado.
+  inverseAccent: string;
+  inverseAccentSoft: string;
+  inverseTrack: string;
+  /** El filete que separa el pie del bloque invertido. */
+  inverseLine: string;
+  /** Lo que pide atención o va bien dentro del bloque invertido (atrasados, a tiempo). */
+  inverseWarn: string;
+  inverseGood: string;
 };
 
 export type ColorToken = keyof Palette;
@@ -88,11 +107,18 @@ export type FontRole = 'regular' | 'medium' | 'semiBold' | 'bold' | 'display' | 
 export type TextVariant =
   | 'display'
   | 'headline'
+  // El nombre que encabeza una ficha (una persona, un lugar): entre `headline` y `subtitle`.
+  | 'headlineSmall'
   | 'subtitle'
   | 'cardTitle'
   | 'title'
   | 'body'
+  // El cuerpo en negritas: el nombre o el título de un renglón de lista.
+  | 'bodyStrong'
   | 'caption'
+  // La letra más chica: ejes de una gráfica, días del mapa de calor, el cambio en una celda, el
+  // número de un paso.
+  | 'micro'
   | 'label'
   | 'labelStrong'
   | 'fieldLabel'
@@ -100,7 +126,13 @@ export type TextVariant =
   | 'buttonSmall'
   | 'tab'
   | 'data'
-  | 'price';
+  | 'price'
+  // El rótulo chico en mayúsculas que encabeza una tarjeta o una sección («DETALLES», «HOY»).
+  | 'overline'
+  // Cifras que se leen de lejos: la grande de un resumen y la de en medio.
+  | 'figure'
+  | 'figureMedium'
+  | 'figureSmall';
 
 export type TypeToken = {
   font: FontRole;
@@ -109,6 +141,8 @@ export type TypeToken = {
   letterSpacing?: number;
   // Cifras del mismo ancho, para montos y horas en columna.
   tabular?: boolean;
+  // Todo en mayúsculas (el rótulo `overline`): el texto se escribe normal y el tema lo sube.
+  uppercase?: boolean;
 };
 
 export type Theme = {
@@ -138,12 +172,32 @@ export type Theme = {
     sheet: number;
     button: number;
     pill: number;
+    // El bloque invertido (`SummaryBlock`); sin él, el de la tarjeta.
+    block?: number;
   };
   size: {
     // Alto de botón y campo, en tres tamaños
     control: { sm: number; md: number; lg: number };
     // Ícono dentro de un botón
     icon: number;
+    // Un botón que mide distinto que el campo del mismo tamaño (p. ej. el principal, `lg`, un poco
+    // más alto que el campo para leerse como el principal). Sin él, el de `control`.
+    button?: Partial<Record<Size, number>>;
+    // El círculo de un botón de solo ícono (`iconOnly`), si no es del alto del control.
+    iconButton?: Partial<Record<Size, number>>;
+  };
+  // La tarjeta (`Card`): su contorno y su relleno. Una marca de tarjetas sin filete pone 0.
+  card: {
+    borderWidth: number;
+    paddingHorizontal: number;
+    paddingVertical: number;
+  };
+  // Las pastillas de filtro (`FilterPills`): su alto, si el conteo va en su cápsula (`capsule`) o
+  // suelto junto a la etiqueta (`loose`), y si la letra va en negritas.
+  pills: {
+    height: number;
+    count: 'capsule' | 'loose';
+    strong: boolean;
   };
   border: {
     width: number;
@@ -180,6 +234,8 @@ export type Theme = {
     // Regresar: el del header, el de la pantalla de entrar y el que flota
     // sobre un mapa a pantalla completa.
     back: IconName;
+    // `boxed`: regresar va en un círculo con filete, como los botones del header.
+    backStyle?: 'plain' | 'boxed';
   };
   tabBar: {
     // `floating`: cápsula separada del borde. `docked`: pegada al fondo.
@@ -188,6 +244,14 @@ export type Theme = {
     radius: number;
     sideMargin: number;
     bottomMargin: number;
+    // La cápsula flotante: `translucent` deja ver el contenido que pasa por detrás;
+    // `solid` es una tarjeta (no se confunde con las tarjetas que pasan debajo).
+    material?: 'translucent' | 'solid';
+    // La pestaña activa dentro de una píldora del tinte del acento, con la etiqueta en
+    // el color de enlace.
+    activePill?: boolean;
+    // El radio de esa píldora (por omisión, el de la barra).
+    activeRadius?: number;
   };
 };
 
