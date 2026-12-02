@@ -5,13 +5,15 @@ import { StyleSheet, View } from 'react-native';
 import { Example, Section } from '@/catalog/pieces';
 import { Avatar } from '@/src/components/ui/avatar';
 import { Card } from '@/src/components/ui/card';
-import { FilterPills } from '@/src/components/ui/filter-pills';
-import { ListGroup, ListItem, ListItemSkeleton } from '@/src/components/ui/list-item';
-import { SectionHeading } from '@/src/components/ui/section-heading';
+import { FilterPills, FilterPillsSkeleton } from '@/src/components/ui/filter-pills';
+import { ListFooterLoader } from '@/src/components/ui/list-footer-loader';
+import { ListGroup, ListItem, ListItemIcon, ListItemSkeleton } from '@/src/components/ui/list-item';
+import { SectionHeading, SectionHeadingSkeleton } from '@/src/components/ui/section-heading';
+import { SortableList } from '@/src/components/ui/sortable-list';
 import { Status } from '@/src/components/ui/status';
 import { Text } from '@/src/components/ui/text';
 import { toast } from '@/src/components/ui/toast';
-import { useThemeColors } from '@/src/hooks/use-theme';
+import { useTheme, useThemeColors } from '@/src/hooks/use-theme';
 
 const FILTERS = [
   { key: 'todas', label: 'Todas', count: 18 },
@@ -21,9 +23,23 @@ const FILTERS = [
   { key: 'archivadas', label: 'Archivadas' },
 ] as const;
 
+const STEPS = [
+  { key: 'a', title: 'Recibir el material' },
+  { key: 'b', title: 'Revisar las medidas' },
+  { key: 'c', title: 'Armar la propuesta' },
+  { key: 'd', title: 'Mandarla a firma' },
+];
+
+const STEP_HEIGHT = 56;
+
 export function DataSections() {
+  const theme = useTheme();
   const colors = useThemeColors();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('todas');
+  const [states, setStates] = useState<string[]>(['curso']);
+  const [steps, setSteps] = useState(STEPS);
+  const toggleState = (key: string) =>
+    setStates((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
   const open = () => toast.success('Abriste el renglón');
 
   return (
@@ -86,6 +102,17 @@ export function DataSections() {
             </ListGroup>
           </Card>
         </Example>
+        <Example title="ListItemIcon · el cuadro del ícono, suelto o en otro tono">
+          <View style={styles.row}>
+            <ListItemIcon icon="document-text-outline" />
+            <ListItemIcon icon="folder-outline" tone="neutral" />
+            <ListItemIcon icon="time-outline" tone="warning" />
+            <ListItemIcon icon="checkmark" size={36} tone="success" />
+          </View>
+        </Example>
+        <Example title="Pie de una lista mientras llega la siguiente página">
+          <ListFooterLoader loaded={40} loading total={112} />
+        </Example>
       </Section>
 
       <Section
@@ -98,6 +125,16 @@ export function DataSections() {
           <SectionHeading action={{ label: 'Ver todo', onPress: open }} title="Terminadas" />
           <Text colorToken="body">Con acción: el renglón entero es el botón.</Text>
         </Card>
+        <Example title="overline · el rótulo de un grupo dentro de una lista">
+          <SectionHeading count={7} first title="Activas" variant="overline" />
+          <ListItem icon="document-text-outline" onPress={open} title="Revisar el contrato" />
+          <SectionHeading count={2} title="Hoy" variant="overline" />
+          <ListItem icon="document-text-outline" onPress={open} title="Preparar la presentación" />
+        </Example>
+        <Example title="Mientras carga">
+          <SectionHeadingSkeleton variant="overline" />
+          <SectionHeadingSkeleton />
+        </Example>
       </Section>
 
       <Section
@@ -105,12 +142,51 @@ export function DataSections() {
         note="Los filtros de un listado, en una fila que se desliza. El elegido va en tinta."
         title="Filtros">
         <FilterPills active={filter} onChange={setFilter} options={FILTERS} />
+        <Example title="multiple · varias a la vez, en varios renglones (wrap)">
+          <FilterPills active={states} multiple onChange={toggleState} options={FILTERS} wrap />
+        </Example>
+        <Example title="Mientras carga">
+          <FilterPillsSkeleton />
+        </Example>
+      </Section>
+
+      <Section
+        file="src/components/ui/sortable-list.tsx"
+        note="Una lista corta que se ordena arrastrando del asa. Con Gesture Handler y Reanimated; sin virtualizar."
+        title="Lista ordenable">
+        <SortableList
+          items={steps}
+          keyOf={(step) => step.key}
+          onReorder={(keys) => setSteps(keys.map((key) => STEPS.find((step) => step.key === key)!))}
+          renderHandle={() => <Ionicons color={colors.textMuted} name="reorder-three" size={24} />}
+          renderItem={(step, handle) => (
+            <View style={[styles.step, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: theme.radius.control }]}>
+              <Text style={styles.flex} variant="bodyStrong">
+                {step.title}
+              </Text>
+              {handle}
+            </View>
+          )}
+          gap={8}
+          rowHeight={STEP_HEIGHT}
+        />
       </Section>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+  step: {
+    alignItems: 'center',
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 12,
+    height: STEP_HEIGHT - 8,
+    paddingHorizontal: 14,
+  },
   row: {
     alignItems: 'center',
     flexDirection: 'row',
