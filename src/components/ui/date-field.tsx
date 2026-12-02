@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Platform } from 'react-native';
 
+import { pickerEvents } from '@/src/components/ui/date-picker-events';
 import { FieldButton, FieldFrame } from '@/src/components/ui/field';
 
 // Módulo NATIVO opcional: sin `@react-native-community/datetimepicker` (o en
@@ -128,7 +129,7 @@ export function DateField({
           maximumDate={maximumDate}
           minimumDate={minimumDate}
           mode={Platform.OS === 'ios' ? mode : step}
-          onChange={handleChange}
+          {...pickerEvents(handleChange)}
           value={draft ?? base}
         />
       ) : null}
