@@ -1,27 +1,38 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 
-import { BottomSheet } from '@/src/components/ui/bottom-sheet';
 import { FieldButton, FieldFrame } from '@/src/components/ui/field';
 import { ListItem } from '@/src/components/ui/list-item';
+import { OptionSheet } from '@/src/components/ui/option-sheet';
 import { PressableScale } from '@/src/components/ui/pressable-scale';
-import { SearchField } from '@/src/components/ui/search-field';
 import { Text } from '@/src/components/ui/text';
-import { useTheme, useThemeColors } from '@/src/hooks/use-theme';
+import { fontStyle, useTheme, useThemeColors } from '@/src/hooks/use-theme';
 
 export type SelectOption<V extends string | number = string> = {
   value: V;
   label: string;
   // Segundo renglón de la opción («Av. Independencia 214»).
   caption?: string;
+  // Lo que dice el botón cuando está elegida, si es distinto del renglón de la
+  // hoja: la hoja dice «Un día» y el botón «Por día».
+  shortLabel?: string;
+  // El ícono del renglón en la hoja, en su ficha cuadrada.
+  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  // No se puede elegir; `disabledHint` dice por qué y toma el lugar de `caption`.
+  disabled?: boolean;
+  disabledHint?: string;
 };
 
 type SelectProps<V extends string | number> = {
   //   field  Un campo de formulario: etiqueta arriba y caja con borde.
   //   row    Un renglón de menú (ícono, nombre, lo elegido y flecha), para ir
   //          dentro de una `Card` o un `ListGroup` junto a otros ajustes.
-  variant?: 'field' | 'row';
+  //   chip   Un botón compacto (ícono, lo elegido y flecha; 40 de alto) para
+  //          los filtros de arriba de una pantalla: la semana, el rango.
+  variant?: 'field' | 'row' | 'chip';
+  // Solo en `chip`: su lugar en la fila (`flex`).
+  style?: StyleProp<ViewStyle>;
   // Solo en `row`: flecha a la derecha del renglón. Sin ella por defecto.
   chevron?: boolean;
   label: string;
@@ -52,6 +63,7 @@ type SelectProps<V extends string | number> = {
 // que `TextField`) y la opción elegida lleva palomita.
 export function Select<V extends string | number>({
   variant = 'field',
+  style,
   chevron = false,
   label,
   hideLabel,
@@ -70,108 +82,44 @@ export function Select<V extends string | number>({
   loading = false,
   emptyText = 'Sin resultados',
 }: SelectProps<V>) {
-  const theme = useTheme();
-  const colors = useThemeColors();
-  const { height: windowHeight } = useWindowDimensions();
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
   const selected = options.find((option) => option.value === value) ?? null;
-  const hasSearch = searchable || Boolean(onSearch);
+  // Lo que dice el botón: la etiqueta corta si la opción la trae.
+  const selectedText = selected ? (selected.shortLabel ?? selected.label) : null;
 
-  const visibleOptions =
-    !onSearch && query.trim().length > 0
-      ? options.filter((option) => normalize(`${option.label} ${option.caption ?? ''}`).includes(normalize(query)))
-      : options;
-
-  const changeQuery = (text: string) => {
-    setQuery(text);
-    onSearch?.(text);
-  };
-
-  const close = () => {
-    setOpen(false);
-    changeQuery('');
-  };
-
+  // La hoja es la de «elige una» de Modulr: los mismos renglones con palomita en toda la app.
   const sheet = (
-    <BottomSheet onClose={close} title={sheetTitle ?? label} visible={open}>
-      {/* Con buscador la hoja toma un alto fijo y alto, para que el buscador
-          quede arriba y el teclado tape solo la cola de la lista; si la hoja
-          topa, este bloque cede. Sin buscador, mide lo que sus opciones. */}
-      <View style={[styles.content, hasSearch ? { height: Math.round(windowHeight * 0.72) } : { maxHeight: Math.round(windowHeight * 0.6) }]}>
-        {hasSearch ? (
-          <SearchField
-            label={searchPlaceholder}
-            onChangeText={changeQuery}
-            placeholder={searchPlaceholder}
-            tone="sunken"
-            value={query}
-          />
-        ) : null}
-
-        <FlatList
-          accessibilityRole="radiogroup"
-          contentContainerStyle={styles.list}
-          data={visibleOptions}
-          initialNumToRender={12}
-          keyboardShouldPersistTaps="handled"
-          keyExtractor={(option) => String(option.value)}
-          ListEmptyComponent={
-            <Text colorToken="textMuted" style={styles.empty}>
-              {loading ? 'Buscando…' : emptyText}
-            </Text>
-          }
-          renderItem={({ item }) => {
-            const isSelected = item.value === value;
-
-            return (
-              <PressableScale
-                accessibilityLabel={item.caption ? `${item.label}. ${item.caption}` : item.label}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: isSelected }}
-                onPress={() => {
-                  onChange(item.value);
-                  close();
-                }}
-                style={[
-                  styles.option,
-                  {
-                    // Fila plana; lo elegido, en el tinte del acento.
-                    backgroundColor: isSelected ? colors.primarySoft : 'transparent',
-                    borderRadius: theme.radius.control,
-                    minHeight: theme.size.control.md,
-                  },
-                ]}>
-                <View style={styles.optionCopy}>
-                  <Text numberOfLines={1} variant="title">
-                    {item.label}
-                  </Text>
-                  {item.caption ? (
-                    <Text colorToken="textMuted" numberOfLines={2} variant="caption">
-                      {item.caption}
-                    </Text>
-                  ) : null}
-                </View>
-                {isSelected ? <Ionicons color={colors.text} name="checkmark" size={20} /> : null}
-              </PressableScale>
-            );
-          }}
-          showsVerticalScrollIndicator={false}
-          style={styles.flexShrink}
-        />
-      </View>
-    </BottomSheet>
+    <OptionSheet
+      emptyText={emptyText}
+      loading={loading}
+      onClose={() => setOpen(false)}
+      onSearch={onSearch}
+      onSelect={onChange}
+      options={options.map((option) => ({
+        key: option.value,
+        label: option.label,
+        description: option.caption,
+        icon: option.icon,
+        disabled: option.disabled,
+        disabledHint: option.disabledHint,
+      }))}
+      searchable={searchable}
+      searchPlaceholder={searchPlaceholder}
+      selected={value}
+      title={sheetTitle ?? label}
+      visible={open}
+    />
   );
 
   if (variant === 'row') {
     return (
       <>
         <ListItem
-          accessibilityLabel={selected ? `${label}: ${selected.label}` : label}
+          accessibilityLabel={selectedText ? `${label}: ${selectedText}` : label}
           chevron={chevron}
           dimmed={disabled}
           icon={icon}
-          meta={selected?.label ?? placeholder}
+          meta={selectedText ?? placeholder}
           onPress={disabled ? undefined : () => setOpen(true)}
           title={label}
           variant="plain"
@@ -181,56 +129,91 @@ export function Select<V extends string | number>({
     );
   }
 
+  if (variant === 'chip') {
+    return (
+      <>
+        <SelectChip
+          accessibilityLabel={selectedText ? `${label}: ${selectedText}` : label}
+          disabled={disabled}
+          icon={icon}
+          onPress={() => setOpen(true)}
+          style={style}
+          value={selectedText ?? placeholder}
+        />
+        {sheet}
+      </>
+    );
+  }
+
   return (
     <FieldFrame disabled={disabled} errorText={errorText} hideLabel={hideLabel} hint={hint} label={label}>
       <FieldButton
-        accessibilityLabel={selected ? `${label}: ${selected.label}` : label}
+        accessibilityLabel={selectedText ? `${label}: ${selectedText}` : label}
         disabled={disabled}
         error={Boolean(errorText)}
         icon={icon}
         onPress={() => setOpen(true)}
         placeholder={placeholder}
-        value={selected?.label ?? null}
+        value={selectedText}
       />
       {sheet}
     </FieldFrame>
   );
 }
 
-// «Jose» encuentra «José».
-function normalize(text: string) {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+type SelectChipProps = {
+  value: string;
+  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  onPress: () => void;
+  accessibilityLabel?: string;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
+
+// El botón de `Select` en `chip`. Se exporta para cuando lo que abre no es una
+// lista de opciones (un calendario, una hoja con datos propios): mismo botón,
+// otra hoja.
+export function SelectChip({ value, icon, onPress, accessibilityLabel, disabled = false, style }: SelectChipProps) {
+  const theme = useTheme();
+  const colors = useThemeColors();
+
+  return (
+    <PressableScale
+      accessibilityLabel={`${accessibilityLabel ?? value}. Cambiar`}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        styles.chip,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderRadius: theme.radius.control,
+          borderWidth: theme.border.width,
+          opacity: disabled ? theme.motion.disabledOpacity : 1,
+        },
+        style,
+      ]}>
+      {icon ? <Ionicons color={colors.textMuted} name={icon} size={16} /> : null}
+      <Text numberOfLines={1} style={[styles.chipText, fontStyle(theme, 'bold')]} variant="caption">
+        {value}
+      </Text>
+      <Ionicons color={colors.textMuted} name="chevron-down" size={15} />
+    </PressableScale>
+  );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flexShrink: 1,
-    gap: 12,
-  },
-  empty: {
-    paddingVertical: 24,
-    textAlign: 'center',
-  },
-  flexShrink: {
-    flexShrink: 1,
-  },
-  list: {
-    gap: 2,
-    paddingBottom: 8,
-  },
-  option: {
+  chip: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  optionCopy: {
-    flex: 1,
-    gap: 2,
+    gap: 6,
+    minHeight: 40,
     minWidth: 0,
+    paddingHorizontal: 10,
+  },
+  chipText: {
+    flex: 1,
   },
 });
