@@ -6,7 +6,7 @@ import { PressableScale } from '@/src/components/ui/pressable-scale';
 import { Skeleton } from '@/src/components/ui/skeleton';
 import { Text } from '@/src/components/ui/text';
 import { toneColors, useTheme, useThemeColors } from '@/src/hooks/use-theme';
-import type { Tone } from '@/src/theme/tokens';
+import type { IconName, Tone } from '@/src/theme/tokens';
 
 type ListItemProps = {
   title: string;
@@ -79,19 +79,7 @@ export function ListItem({
 
   const content = (
     <>
-      {leading ??
-        (icon ? (
-          <View
-            style={[
-              styles.chip,
-              {
-                backgroundColor: accentChip && !danger && !dimmed ? colors.primarySoft : colors.surfaceMuted,
-                borderRadius: theme.radius.control,
-              },
-            ]}>
-            <Ionicons color={accentChip && !danger && !dimmed ? colors.link : ink} name={icon} size={20} />
-          </View>
-        ) : null)}
+      {leading ?? (icon ? <ListItemIcon icon={icon} tone={accentChip && !danger && !dimmed ? 'accent' : 'neutral'} /> : null)}
       <View style={styles.copy}>
         {/* UN renglón: filas de alto parejo, sin que una trunque y otra envuelva. */}
         <Text numberOfLines={1} style={{ color: ink }} variant="title">
@@ -131,6 +119,34 @@ export function ListItem({
     <PressableScale accessibilityLabel={accessibilityLabel ?? title} onPress={onPress} style={[styles.row, boxStyle]}>
       {content}
     </PressableScale>
+  );
+}
+
+type ListItemIconProps = {
+  icon: IconName;
+  // `accent`: el tinte del acento con el ícono en el color de enlace; `neutral`: gris con el ícono en
+  // tinta; un tono de estado, su tinte con su letra (un aviso de algo atrasado, en ámbar).
+  tone?: 'accent' | 'neutral' | Tone;
+  // El lado del cuadro: 40 en un renglón; 36 en los renglones compactos de una hoja.
+  size?: number;
+};
+
+// El cuadro del ícono de un renglón. Lo pinta `ListItem` con su `icon`, y se usa suelto donde un
+// renglón propio necesita el mismo cuadro (una hoja, una tarjeta de archivo, una notificación).
+export function ListItemIcon({ icon, tone = 'accent', size = CHIP }: ListItemIconProps) {
+  const theme = useTheme();
+  const colors = useThemeColors();
+  const skin =
+    tone === 'accent'
+      ? { background: colors.primarySoft, foreground: colors.link }
+      : tone === 'neutral'
+        ? { background: colors.surfaceMuted, foreground: colors.text }
+        : { background: toneColors(colors, tone).tint, foreground: toneColors(colors, tone).ink };
+
+  return (
+    <View style={[styles.chip, { backgroundColor: skin.background, borderRadius: theme.radius.control, height: size, width: size }]}>
+      <Ionicons color={skin.foreground} name={icon} size={Math.round(size / 2)} />
+    </View>
   );
 }
 
@@ -204,9 +220,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     alignItems: 'center',
-    height: CHIP,
     justifyContent: 'center',
-    width: CHIP,
   },
   copy: {
     flex: 1,
