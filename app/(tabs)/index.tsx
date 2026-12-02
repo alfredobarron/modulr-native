@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { ModulrLogo } from '@/catalog/logo';
 import { CatalogControls } from '@/catalog/pieces';
 import { BaseSections } from '@/catalog/sections/base';
+import { BlocksSections } from '@/catalog/sections/blocks';
 import { DataSections } from '@/catalog/sections/data';
 import { FeedbackSections } from '@/catalog/sections/feedback';
 import { FormsSections } from '@/catalog/sections/forms';
@@ -22,6 +23,7 @@ const GROUPS = [
   { key: 'formularios', label: 'Formularios', Sections: FormsSections },
   { key: 'avisos', label: 'Estados y avisos', Sections: FeedbackSections },
   { key: 'datos', label: 'Datos', Sections: DataSections },
+  { key: 'bloques', label: 'Bloques', Sections: BlocksSections },
   { key: 'hojas', label: 'Hojas y visor', Sections: OverlaysSections },
 ] as const;
 
