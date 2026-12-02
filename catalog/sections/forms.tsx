@@ -7,16 +7,24 @@ import { Card } from '@/src/components/ui/card';
 import { ListGroup } from '@/src/components/ui/list-item';
 import { DateField } from '@/src/components/ui/date-field';
 import { SearchField } from '@/src/components/ui/search-field';
-import { Select } from '@/src/components/ui/select';
+import { RangeCalendar } from '@/src/components/ui/range-calendar';
+import { Select, SelectChip } from '@/src/components/ui/select';
 import { Switch, SwitchRow } from '@/src/components/ui/switch';
 import { Text } from '@/src/components/ui/text';
 import { TextField } from '@/src/components/ui/text-field';
 import { ThemeSelect } from '@/src/components/ui/theme-select';
+import { toast } from '@/src/components/ui/toast';
 
 const COUNTRIES = [
   { value: 'mx', label: 'México' },
   { value: 'co', label: 'Colombia' },
   { value: 'ar', label: 'Argentina' },
+] as const;
+
+const PERIODS = [
+  { value: 'dia', label: 'Un día', shortLabel: 'Por día', icon: 'today-outline' },
+  { value: 'semana', label: 'Una semana', shortLabel: 'Por semana', icon: 'calendar-outline' },
+  { value: 'trimestre', label: 'Un trimestre', disabled: true, disabledHint: 'Para rangos de hasta 3 meses' },
 ] as const;
 
 const PEOPLE = [
@@ -41,6 +49,9 @@ export function FormsSections() {
   const [person, setPerson] = useState<number | null>(null);
   const [due, setDue] = useState<Date | null>(null);
   const [hour, setHour] = useState<Date | null>(null);
+  const [period, setPeriod] = useState<(typeof PERIODS)[number]['value'] | null>('semana');
+  const [rangeStart, setRangeStart] = useState<Date | null>(null);
+  const [rangeEnd, setRangeEnd] = useState<Date | null>(null);
   const [notify, setNotify] = useState(true);
   const [shared, setShared] = useState(false);
   const [access, setAccess] = useState(false);
@@ -95,6 +106,46 @@ export function FormsSections() {
             </ListGroup>
           </Card>
         </Example>
+
+        <Example title="chip · un filtro compacto arriba de una pantalla">
+          <View style={styles.chips}>
+            <Select
+              icon="time-outline"
+              label="Periodo"
+              onChange={setPeriod}
+              options={PERIODS}
+              style={styles.flex}
+              value={period}
+              variant="chip"
+            />
+            <SelectChip
+              accessibilityLabel="Elegir fechas"
+              icon="calendar-number-outline"
+              onPress={() => toast.success('Aquí se abriría el calendario')}
+              style={styles.flex}
+              value={rangeStart ? formatRange(rangeStart, rangeEnd) : 'Fechas'}
+            />
+          </View>
+          <Text colorToken="textMuted" variant="caption">
+            SelectChip es el mismo botón para lo que no abre una lista: aquí, el calendario de abajo.
+          </Text>
+        </Example>
+      </Section>
+
+      <Section
+        file="src/components/ui/range-calendar.tsx"
+        note="Un mes para elegir un rango: el primer toque marca el inicio, el segundo el fin. Sin librerías."
+        title="Calendario de rango">
+        <Card>
+          <RangeCalendar
+            end={rangeEnd}
+            onChange={(start, end) => {
+              setRangeStart(start);
+              setRangeEnd(end);
+            }}
+            start={rangeStart}
+          />
+        </Card>
       </Section>
 
       <Section
@@ -146,9 +197,21 @@ export function FormsSections() {
 }
 
 const styles = StyleSheet.create({
+  chips: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  flex: {
+    flex: 1,
+  },
   row: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 10,
   },
 });
+
+function formatRange(start: Date, end: Date | null) {
+  const day = (date: Date) => `${date.getDate()}/${date.getMonth() + 1}`;
+  return end && end.getTime() !== start.getTime() ? `${day(start)} – ${day(end)}` : day(start);
+}
