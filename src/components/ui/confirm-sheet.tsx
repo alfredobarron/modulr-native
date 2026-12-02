@@ -4,7 +4,7 @@ import { BottomSheet } from '@/src/components/ui/bottom-sheet';
 import { Button } from '@/src/components/ui/button';
 import { PressableScale } from '@/src/components/ui/pressable-scale';
 import { Text } from '@/src/components/ui/text';
-import { fontStyle, useTheme, useThemeColors } from '@/src/hooks/use-theme';
+import { useTheme, useThemeColors } from '@/src/hooks/use-theme';
 
 type ConfirmSheetProps = {
   visible: boolean;
@@ -54,20 +54,25 @@ export function ConfirmSheet({
             loading={loading}
             onPress={onConfirm}
             size="lg"
-            style={buttonStyle}
+            // Lo destructivo sobrio (`secondary`) va en contorno de tinta de 1.5, no en el filete
+            // claro de un secundario: se distingue sin usar el rojo.
+            style={[
+              theme.destructive.variant === 'secondary' ? { borderColor: colors.text, borderWidth: 1.5 } : null,
+              buttonStyle,
+            ]}
             variant={theme.destructive.variant}
           />
           <PressableScale accessibilityRole="button" hitSlop={8} onPress={onClose} style={styles.keep}>
-            <Text style={[fontStyle(theme, 'semiBold'), { color: colors.text }]} variant="label">
-              {cancelLabel}
-            </Text>
+            <Text variant="bodyStrong">{cancelLabel}</Text>
           </PressableScale>
         </>
       }
       onClose={onClose}
       title={title}
       visible={visible}>
-      <Text colorToken="body">{message}</Text>
+      <Text colorToken="body">
+        {message}
+      </Text>
     </BottomSheet>
   );
 }

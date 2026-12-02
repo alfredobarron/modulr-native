@@ -8,6 +8,8 @@ import { useTheme, useThemeColors } from '@/src/hooks/use-theme';
 
 type EmptyStateProps = {
   icon?: React.ComponentProps<typeof Ionicons>['name'];
+  // Un dibujo de la marca en lugar del ícono con sus anillos.
+  illustration?: ReactNode;
   // Qué no hay («Todavía no tienes tareas»).
   title: string;
   // Qué va a aparecer aquí o qué hacer («Cuando pidas algo, aquí vas a ver en
@@ -28,7 +30,7 @@ type EmptyStateProps = {
 // un poco arriba del centro: dos partes de aire arriba por tres abajo, que es
 // donde el ojo lo ve centrado. Donde no lo hay (dentro de una tarjeta, o en un
 // teléfono chico) queda con su margen fijo y, si no cabe, se desplaza.
-export function EmptyState({ icon = 'file-tray-outline', title, subtitle, action, onLayout, style }: EmptyStateProps) {
+export function EmptyState({ icon = 'file-tray-outline', illustration, title, subtitle, action, onLayout, style }: EmptyStateProps) {
   const colors = useThemeColors();
   const theme = useTheme();
   const ring = { borderColor: colors.surfaceNeutral, borderWidth: theme.border.width };
@@ -39,13 +41,15 @@ export function EmptyState({ icon = 'file-tray-outline', title, subtitle, action
       <View style={styles.content}>
         {/* El ícono en su círculo y dos anillos alrededor: le dan tamaño a la
             figura sin agrandar el ícono ni cargar la pantalla de color. */}
-        <View style={[styles.ring, ring]}>
+        {illustration ?? (
           <View style={[styles.ring, ring]}>
-            <View style={[styles.icon, { backgroundColor: colors.surfaceNeutral }]}>
-              <Ionicons color={colors.text} name={icon} size={34} />
+            <View style={[styles.ring, ring]}>
+              <View style={[styles.icon, { backgroundColor: colors.surfaceNeutral }]}>
+                <Ionicons color={colors.text} name={icon} size={34} />
+              </View>
             </View>
           </View>
-        </View>
+        )}
         <View style={styles.copy}>
           <Text style={styles.center} variant="title">
             {title}
