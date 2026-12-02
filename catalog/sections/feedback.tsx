@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -11,6 +12,7 @@ import { Skeleton, SkeletonCircle } from '@/src/components/ui/skeleton';
 import { Status } from '@/src/components/ui/status';
 import { SwitchRow } from '@/src/components/ui/switch';
 import { toast } from '@/src/components/ui/toast';
+import { useThemeColors } from '@/src/hooks/use-theme';
 import type { Tone } from '@/src/theme/tokens';
 
 const STATUSES: readonly { tone: Tone; label: string }[] = [
@@ -23,6 +25,7 @@ const STATUSES: readonly { tone: Tone; label: string }[] = [
 ];
 
 export function FeedbackSections() {
+  const colors = useThemeColors();
   const [offline, setOffline] = useState(false);
   const [sending, setSending] = useState(false);
 
@@ -81,6 +84,13 @@ export function FeedbackSections() {
         />
         <Notice text="No pudimos guardar el archivo. Pesa más de 10 MB." tone="danger" />
         <Notice text="Tu cuenta quedó confirmada." tone="success" />
+        <Notice
+          actionLabel="Ver"
+          onPress={() => toast.success('Abriste las tareas atrasadas')}
+          text="Hay 3 tareas atrasadas."
+          tone="warning"
+        />
+        <Notice text="Una nota en superficie (plain), entre las tarjetas de una ficha." tone="info" variant="plain" />
       </Section>
 
       <Section
@@ -103,6 +113,13 @@ export function FeedbackSections() {
             icon="checkbox-outline"
             subtitle="Cuando agregues una, aquí vas a ver en qué va."
             title="Todavía no tienes tareas"
+          />
+        </Card>
+        <Card>
+          <EmptyState
+            illustration={<Ionicons color={colors.primary} name="file-tray-stacked-outline" size={72} />}
+            subtitle="Con illustration, un dibujo de la marca toma el lugar del ícono."
+            title="Nada archivado"
           />
         </Card>
         <Card>

@@ -76,6 +76,14 @@ export function BaseSections() {
           <View style={styles.row}>
             <Button label="Guardar cambios" loading={saving} onPress={simulateSave} />
             <Button label="Subir archivo" loading variant="secondary" />
+            <Button icon="refresh" iconOnly label="Actualizar" loading variant="secondary" />
+          </View>
+        </Example>
+
+        <Example title="Encendido (selected): un filtro o una vista que está puesta">
+          <View style={styles.row}>
+            <Button icon="calendar-outline" label="Hoy" selected size="sm" variant="secondary" />
+            <Button label="Esta semana" size="sm" variant="secondary" />
           </View>
         </Example>
 
@@ -118,15 +126,19 @@ export function BaseSections() {
 
       <Section
         file="src/components/ui/card.tsx"
-        note="Fondo y borde del tema, sin sombra. Con onPress, la tarjeta entera es tocable."
+        note="Fondo, contorno y relleno del tema (card), sin sombra. Con onPress, la tarjeta entera es tocable."
         title="Tarjeta">
         <Card>
           <Text variant="cardTitle">Tarjeta fija</Text>
-          <Text colorToken="body">El interior y el aire entre renglones salen de spacing.cardPadding y cardGap.</Text>
+          <Text colorToken="body">El relleno y el contorno salen de card; el aire entre renglones, de spacing.cardGap.</Text>
         </Card>
         <Card accessibilityLabel="Tarjeta tocable" onPress={() => toast.success('Tocaste la tarjeta')}>
           <Text variant="cardTitle">Tarjeta tocable</Text>
           <Text colorToken="body">Tócala: encoge como todo lo tocable.</Text>
+        </Card>
+        <Card tone="warning">
+          <Text variant="cardTitle">Con tono</Text>
+          <Text colorToken="body">Un filete del tono, apenas teñido, para lo que pide atención.</Text>
         </Card>
       </Section>
     </>
