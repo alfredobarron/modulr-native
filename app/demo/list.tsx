@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { SectionList } from 'react-native';
 
 import { CatalogControls } from '@/catalog/pieces';
-import { Button } from '@/src/components/ui/button';
 import { EmptyState } from '@/src/components/ui/empty-state';
+import { Fab } from '@/src/components/ui/fab';
 import { FilterPills } from '@/src/components/ui/filter-pills';
 import { Header } from '@/src/components/ui/header';
 import { ListItem } from '@/src/components/ui/list-item';
@@ -50,7 +50,6 @@ export default function ListDemo() {
 
   return (
     <ListScreen
-      footer={<Button fullWidth icon="add" label="Nueva tarea" size="lg" />}
       header={
         <Header
           onBack={() => router.back()}
@@ -86,6 +85,7 @@ export default function ListDemo() {
         showsVerticalScrollIndicator={false}
         stickySectionHeadersEnabled={false}
       />
+      <Fab accessibilityLabel="Nueva tarea" icon="add" onPress={() => toast.success('Aquí se crearía una tarea')} />
     </ListScreen>
   );
 }

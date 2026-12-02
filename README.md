@@ -20,12 +20,14 @@ files you need, write a theme with your brand, and own the code from then on.
 
 | Group | Components |
 |---|---|
-| Base | `Text`, `Button`, `Card`, `PressableScale` |
-| Screens | `Screen`, `ListScreen`, `FormScreen`, `AuthShell`, `Header`, tab bar options |
-| Forms | `TextField`, `SearchField`, `Select`, `ThemeSelect`, `DateField`, `Switch`, `SwitchRow` |
-| Status and feedback | `Status`, `Notice`, `Toast`, `EmptyState`, `ErrorState`, `Skeleton`, `OfflineBanner` |
-| Data | `Avatar`, `ListItem`, `ListGroup`, `SectionHeading`, `FilterPills` |
-| Overlays | `BottomSheet`, `ConfirmSheet` (confirm instead of the system alert), image gallery |
+| Base | `Text`, `Button`, `Card`, `PressableScale`, `LoadingRing` |
+| Screens | `Screen`, `ListScreen`, `FormScreen`, `AuthShell`, `Header`, `Fab`, tab bar options |
+| Forms | `TextField`, `SearchField`, `Select` (field, row, chip), `SelectChip`, `ThemeSelect`, `DateField`, `RangeCalendar`, `SegmentedControl`, `Switch`, `SwitchRow` |
+| Status and feedback | `Status`, `Notice`, `Badge`, `Toast`, `EmptyState`, `ErrorState`, `Skeleton`, `OfflineBanner` |
+| Data | `Avatar`, `ListItem`, `ListItemIcon`, `ListGroup`, `SectionHeading`, `FilterPills`, `ListFooterLoader`, `SortableList`, `useListRefreshControl` |
+| Blocks | `SummaryBlock`, `SectionCard`, `IdentityBlock`, `Collapsible`, `DestructiveTextButton` |
+| Overlays | `BottomSheet`, `ConfirmSheet` (confirm instead of the system alert), `OptionSheet`, `SearchSheet`, `FieldEditSheet`, image gallery |
+| Maps | `MapTopBar`, `FloatingIconButton`, `MapHint` (the map itself is up to your app) |
 
 A few things it takes care of so each screen does not have to:
 
