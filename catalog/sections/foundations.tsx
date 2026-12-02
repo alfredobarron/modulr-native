@@ -24,16 +24,35 @@ const COLOR_GROUPS: readonly { title: string; tokens: readonly ColorToken[] }[] 
     title: 'Estados',
     tokens: ['green', 'greenInk', 'greenTint', 'red', 'redInk', 'redTint', 'amber', 'amberInk', 'amberTint', 'blue', 'blueInk', 'blueTint', 'off'],
   },
+  {
+    title: 'Bloque invertido',
+    tokens: [
+      'inverse',
+      'inverseText',
+      'inverseMuted',
+      'inverseFaint',
+      'inverseAccent',
+      'inverseAccentSoft',
+      'inverseTrack',
+      'inverseLine',
+      'inverseWarn',
+      'inverseGood',
+      'pillCountOn',
+    ],
+  },
 ];
 
 const TEXT_SAMPLES: readonly { variant: TextVariant; sample: string }[] = [
   { variant: 'display', sample: 'Tareas de hoy' },
   { variant: 'headline', sample: 'Tareas de hoy' },
+  { variant: 'headlineSmall', sample: 'María Robles' },
   { variant: 'subtitle', sample: 'En curso' },
   { variant: 'cardTitle', sample: 'María Robles' },
   { variant: 'title', sample: 'Revisar el contrato' },
   { variant: 'body', sample: 'Hay que entregarlo antes del viernes a las 2:30 de la tarde.' },
+  { variant: 'bodyStrong', sample: 'Revisar el contrato' },
   { variant: 'caption', sample: 'Hace 12 minutos' },
+  { variant: 'micro', sample: 'L M M J V S D' },
   { variant: 'label', sample: 'Responsable' },
   { variant: 'labelStrong', sample: 'Urgente' },
   { variant: 'fieldLabel', sample: 'Correo' },
@@ -42,6 +61,10 @@ const TEXT_SAMPLES: readonly { variant: TextVariant; sample: string }[] = [
   { variant: 'tab', sample: 'Inicio' },
   { variant: 'data', sample: '14:05 · 3.2 km' },
   { variant: 'price', sample: '$1,284.50' },
+  { variant: 'overline', sample: 'Detalles' },
+  { variant: 'figure', sample: '1,284' },
+  { variant: 'figureMedium', sample: '96 %' },
+  { variant: 'figureSmall', sample: '42' },
 ];
 
 export function FoundationsSections() {
@@ -49,9 +72,17 @@ export function FoundationsSections() {
   const colors = useThemeColors();
 
   const measures = [
-    ['Radios', `control ${theme.radius.control} · tarjeta ${theme.radius.card} · hoja ${theme.radius.sheet} · botón ${theme.radius.button}`],
-    ['Tamaños', `sm ${theme.size.control.sm} · md ${theme.size.control.md} · lg ${theme.size.control.lg} · ícono ${theme.size.icon}`],
+    [
+      'Radios',
+      `control ${theme.radius.control} · tarjeta ${theme.radius.card} · hoja ${theme.radius.sheet} · botón ${theme.radius.button} · bloque ${theme.radius.block ?? theme.radius.card}`,
+    ],
+    [
+      'Tamaños',
+      `sm ${theme.size.control.sm} · md ${theme.size.control.md} · lg ${theme.size.control.lg} · botón lg ${theme.size.button?.lg ?? theme.size.control.lg} · ícono ${theme.size.icon}`,
+    ],
     ['Espacios', `pantalla ${theme.spacing.screenHorizontal} · entre bloques ${theme.spacing.gap} · tarjeta ${theme.spacing.cardPadding}`],
+    ['Tarjeta', `contorno ${theme.card.borderWidth} · relleno ${theme.card.paddingHorizontal} × ${theme.card.paddingVertical}`],
+    ['Filtros', `alto ${theme.pills.height} · conteo ${theme.pills.count === 'capsule' ? 'en cápsula' : 'suelto'}${theme.pills.strong ? ' · negritas' : ''}`],
     ['Bordes', `normal ${theme.border.width} · de control ${theme.border.emphasis}`],
     ['Menú', `${theme.tabBar.variant === 'floating' ? 'flotante' : 'pegado al fondo'} · alto ${theme.tabBar.height}`],
     ['Al tocar', `escala ${theme.motion.pressScale} en ${theme.motion.pressDuration} ms`],

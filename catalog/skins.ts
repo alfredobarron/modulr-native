@@ -38,6 +38,13 @@ const auroraTheme = createTheme({
       buttonText: '#FFFFFF',
       buttonOutline: '#0F2A2E',
       scrim: 'rgba(15,42,46,0.45)',
+      // El bloque invertido en la tinta de la marca, con la barra en el acento.
+      inverse: '#0F2A2E',
+      inverseMuted: '#B7CBC8',
+      inverseAccent: '#35D0B8',
+      inverseAccentSoft: '#6FE0CD',
+      inverseTrack: '#2B4A4E',
+      pillCountOn: '#B7CBC8',
     },
     dark: {
       background: '#08191C',
@@ -52,6 +59,10 @@ const auroraTheme = createTheme({
       buttonBackground: '#35D0B8',
       buttonText: '#08191C',
       buttonOutline: '#E9F3F1',
+      inverse: '#03100F',
+      inverseAccent: '#35D0B8',
+      inverseAccentSoft: '#6FE0CD',
+      inverseTrack: '#2B4A4E',
     },
   },
   fonts: {
@@ -64,8 +75,16 @@ const auroraTheme = createTheme({
     numeric: { family: SERIF, weight: '700' },
   },
   spacing: { screenHorizontal: 20, cardPadding: 18 },
-  radius: { control: 6, card: 8, sheet: 14, button: 999 },
-  size: { control: { sm: 34, md: 42, lg: 50 } },
+  radius: { control: 6, card: 8, sheet: 14, button: 999, block: 12 },
+  // El botón principal un poco más alto que el campo, y los de solo ícono en círculos de 40.
+  size: { control: { sm: 34, md: 42, lg: 50 }, button: { lg: 54 }, iconButton: { md: 40 } },
+  // Tarjetas sin contorno y filtros chicos, en negritas y con el conteo suelto.
+  card: { borderWidth: 0, paddingHorizontal: 18, paddingVertical: 14 },
+  pills: { height: 32, count: 'loose', strong: true },
+  // Regresar en su círculo con filete.
+  icons: { back: 'chevron-back', backStyle: 'boxed' },
+  // Lo destructivo, sobrio y en contorno de tinta.
+  destructive: { variant: 'secondary' },
   border: { emphasis: 1.5 },
   // El buscador en píldora: comprueba la otra forma de `search.shape`.
   search: { shape: 'pill' },
