@@ -33,9 +33,27 @@ export function Header({ title, subtitle, onSubtitlePress, onBack, right, size }
   const large = (size ?? (onBack ? 'compact' : 'large')) === 'large';
 
   return (
-    <View style={[styles.row, { minHeight: theme.size.control.sm + 2 }]}>
+    // Mide siempre lo que mide con botones (el círculo de regresar y los de la derecha, de 40):
+    // tenga o no acciones, el contenido empieza a la misma altura en todas las pantallas.
+    <View style={[styles.row, { minHeight: theme.size.control.sm + 4 }]}>
       {onBack ? (
-        <PressableScale accessibilityLabel="Regresar" hitSlop={10} onPress={onBack} style={styles.back}>
+        <PressableScale
+          accessibilityLabel="Regresar"
+          hitSlop={10}
+          onPress={onBack}
+          style={[
+            styles.back,
+            theme.icons.backStyle === 'boxed'
+              ? {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                  borderRadius: (theme.size.control.sm + 4) / 2,
+                  borderWidth: theme.border.width,
+                  height: theme.size.control.sm + 4,
+                  width: theme.size.control.sm + 4,
+                }
+              : null,
+          ]}>
           <Ionicons color={colors.text} name={theme.icons.back} size={22} />
         </PressableScale>
       ) : null}
@@ -44,7 +62,11 @@ export function Header({ title, subtitle, onSubtitlePress, onBack, right, size }
           {title}
         </Text>
         {subtitle && onSubtitlePress ? (
-          <PressableScale accessibilityLabel={`${subtitle}. Cambiar`} hitSlop={10} onPress={onSubtitlePress} style={styles.subtitleButton}>
+          <PressableScale
+            accessibilityLabel={`${subtitle}. Cambiar`}
+            hitSlop={10}
+            onPress={onSubtitlePress}
+            style={styles.subtitleButton}>
             <Text colorToken="body" numberOfLines={1} variant="label">
               {subtitle}
             </Text>
@@ -81,7 +103,7 @@ const styles = StyleSheet.create({
   row: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: 12,
   },
   subtitleButton: {
     alignItems: 'center',

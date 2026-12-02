@@ -48,7 +48,11 @@ function FloatingTabBarBackground() {
         styles.background,
         { borderColor: colors.border, borderRadius: theme.tabBar.radius, borderWidth: theme.border.width },
       ]}>
-      <FloatingMaterial color={colors.surface} />
+      {theme.tabBar.material === 'solid' ? (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface, borderRadius: theme.tabBar.radius }]} />
+      ) : (
+        <FloatingMaterial color={colors.surface} />
+      )}
     </View>
   );
 }
@@ -56,8 +60,33 @@ function FloatingTabBarBackground() {
 // Botón de cada pestaña SIN la onda de Android: el de la librería trae una
 // onda sin borde que se sale del botón y, en las pestañas de las orillas,
 // rebasa la barra flotante (un velo oscuro en los bordes). iOS no tiene onda.
+//
+// Con `activePill` el ícono y la etiqueta van dentro de una píldora, centrada a lo alto de la
+// barra; la de la pestaña activa lleva el tinte del acento. Todas llevan la misma píldora
+// (transparente las demás) para que ninguna brinque. La librería dice cuál es la activa con
+// `aria-selected`, no con `accessibilityState`.
 function TabBarButton(props: BottomTabBarButtonProps) {
-  return <PlatformPressable {...props} pressColor="transparent" />;
+  const theme = useTheme();
+  const colors = useThemeColors();
+
+  if (!theme.tabBar.activePill) {
+    return <PlatformPressable {...props} pressColor="transparent" />;
+  }
+
+  const selected = !!(props['aria-selected'] ?? props.accessibilityState?.selected);
+
+  return (
+    <PlatformPressable {...props} pressColor="transparent" style={[props.style, styles.pillButton]}>
+      <View
+        style={[
+          styles.pill,
+          { borderRadius: theme.tabBar.activeRadius ?? theme.tabBar.radius },
+          selected ? { backgroundColor: colors.primarySoft } : null,
+        ]}>
+        {props.children}
+      </View>
+    </PlatformPressable>
+  );
 }
 
 export function useTabBar(): BottomTabNavigationOptions {
@@ -119,6 +148,7 @@ export function useTabBar(): BottomTabNavigationOptions {
       marginTop: -2,
     },
     tabBarBackground: () => <FloatingTabBarBackground />,
+    ...(tabBar.activePill ? { tabBarActiveTintColor: colors.link } : null),
     // Cápsula flotante: despegada de los bordes, con el contenido pasando por
     // detrás (posición absoluta).
     // OJO: la barra de la librería usa las propiedades lógicas start/end (ganan
@@ -134,7 +164,8 @@ export function useTabBar(): BottomTabNavigationOptions {
       // la barra. Aquí sobra: la barra ya flota por encima de él. Sin esto, en
       // iOS el área de contenido se encoge y todo lo que se centra sube.
       paddingBottom: 0,
-      paddingTop: FLOATING_PADDING_TOP,
+      // Con píldora, el botón ya se centra solo: sin relleno arriba.
+      paddingTop: tabBar.activePill ? 0 : FLOATING_PADDING_TOP,
       position: 'absolute',
       start: horizontalInset,
     },
@@ -184,6 +215,27 @@ export function TabBarAction({ icon, accessibilityLabel, onPress }: TabBarAction
 }
 
 const styles = StyleSheet.create({
+  // La píldora abraza ícono y etiqueta; el botón la centra a lo alto y a lo ancho.
+  // `overflow: hidden` recorta el fondo a las esquinas: en el teléfono, sin esto el fondo podía
+  // pintarse cuadrado al tocar o volver a la pestaña.
+  pill: {
+    alignItems: 'center',
+    overflow: 'hidden',
+    gap: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  // El botón llena el alto de la barra (sin esto mide lo que su contenido y la píldora queda
+  // pegada arriba) y centra la píldora.
+  pillButton: {
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+    alignSelf: 'stretch',
+    flex: 1,
+    justifyContent: 'center',
+    paddingBottom: 0,
+    paddingTop: 0,
+  },
   action: {
     alignItems: 'center',
     justifyContent: 'center',
