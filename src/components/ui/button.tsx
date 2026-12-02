@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { LoadingDots } from '@/src/components/ui/loading-dots';
+import { LoadingRing } from '@/src/components/ui/loading-ring';
 import { PressableScale } from '@/src/components/ui/pressable-scale';
 import { Text } from '@/src/components/ui/text';
 import { useTheme, useThemeColors } from '@/src/hooks/use-theme';
@@ -49,8 +50,12 @@ type ButtonProps = {
   // Ocupa el ancho de su contenedor. Sin él, mide lo que su contenido.
   fullWidth?: boolean;
   // Mientras carga no se puede tocar y el ancho NO cambia: el contenido se
-  // oculta y el indicador va encima.
+  // oculta y el indicador va encima. En `iconOnly` el ícono se queda, apagado,
+  // y un arco gira por el borde del círculo.
   loading?: boolean;
+  // Encendido: un filtro o una vista que está puesta (se ve otro día). El botón va en tinta con la
+  // letra del fondo, sea cual sea su variante.
+  selected?: boolean;
   disabled?: boolean;
   // Cuando la etiqueta sola no alcanza («Eliminar» → «Eliminar la dirección
   // Mi casa»).
@@ -88,15 +93,16 @@ export function Button({
   iconOnly = false,
   fullWidth = false,
   loading = false,
+  selected = false,
   disabled = false,
   accessibilityLabel,
   style,
 }: ButtonProps) {
   const theme = useTheme();
   const colors = useThemeColors();
-  const skin = resolveSkin(variant, colors);
+  const skin = selected ? { background: colors.text, foreground: colors.background, border: colors.text } : resolveSkin(variant, colors);
   const isDisabled = disabled || loading;
-  const height = theme.size.control[size];
+  const height = (iconOnly ? theme.size.iconButton?.[size] : theme.size.button?.[size]) ?? theme.size.control[size];
 
   // El relleno lateral acompaña al alto.
   const step = size === 'lg' ? 0 : size === 'md' ? 4 : 8;
@@ -107,7 +113,7 @@ export function Button({
   return (
     <PressableScale
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ busy: loading, disabled: isDisabled }}
+      accessibilityState={{ busy: loading, disabled: isDisabled, selected }}
       disabled={isDisabled}
       hitSlop={hitSlop}
       onPress={() => {
@@ -133,7 +139,7 @@ export function Button({
         iconOnly ? { width: height } : { paddingHorizontal: theme.spacing.controlHorizontal - step },
         style,
       ]}>
-      <View style={[styles.content, loading ? styles.hidden : null]}>
+      <View style={[styles.content, loading ? (iconOnly ? styles.dimmed : styles.hidden) : null]}>
         {icon ? <Ionicons color={skin.foreground} name={icon} size={iconSize} /> : null}
         {iconOnly ? null : (
           <Text numberOfLines={1} style={{ color: skin.foreground }} variant={size === 'sm' ? 'buttonSmall' : 'button'}>
@@ -142,7 +148,11 @@ export function Button({
         )}
         {iconRight && !iconOnly ? <Ionicons color={skin.foreground} name={iconRight} size={iconSize} /> : null}
       </View>
-      {loading ? (
+      {loading && iconOnly ? (
+        // El arco en el acento (en la letra si el botón ya es del acento), por fuera del ícono.
+        <LoadingRing color={variant === 'primary' ? skin.foreground : colors.primary} size={height} />
+      ) : null}
+      {loading && !iconOnly ? (
         <View pointerEvents="none" style={styles.spinner}>
           {theme.button.loading === 'dots' ? (
             <LoadingDots color={skin.foreground} size={size === 'sm' ? 7 : 9} />
@@ -156,7 +166,6 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
-
   base: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -166,6 +175,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     justifyContent: 'center',
+  },
+  dimmed: {
+    opacity: 0.35,
   },
   hidden: {
     opacity: 0,
